@@ -7,12 +7,16 @@
  *  - Área central (CanvasArea) con la vista previa del panel.
  *
  * Esta vista usa el hook `usePanelDraft` para el estado del panel y
- * mantiene en local el estado de viento/cargas (lo lifteamos al reducer
- * en un paso futuro). El botón Calcular:
+ * mantiene en local el estado de viento/cargas. El botón Calcular:
  *  1. Hace commit del draft (panel.dirty → false).
- *  2. Llama al mock solver.
+ *  2. Llama a `solveFacade` (backend real con fallback al mock).
  *  3. Guarda el resultado en `resultStore` (compartido con ResultsView).
  *  4. Navega a `#results`.
+ *
+ * En cada render, publica el estado actual del editor en el store vía
+ * `resultStore.setCurrentDraft(...)` para que `ResultsView` pueda
+ * detectar si la vista está obsoleta (panel editado tras el último
+ * Calcular).
  *
  * "Volver al diseño" desde la vista de resultados conserva los valores
  * porque el draft del editor y el active son los mismos que dejaron el
@@ -21,7 +25,7 @@
  * sello "Resultado obsoleto".
  */
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { Topbar } from '../components/topbar';
 import { EditorPanel, CanvasArea } from '../components/editor';
@@ -34,7 +38,7 @@ import {
   DEFAULT_TERRAIN,
   FIXED_SERVICE_CLASS,
 } from '../lib/wind';
-import { runMockSolver } from '../lib/mockSolver';
+import { solveFacade, SOLVER_BASE_URL } from '../lib/api';
 import { resultStore } from '../state/resultStore';
 import { navigate } from '../lib/nav';
 import type { LoadParams, WindParams } from '../types';
@@ -50,10 +54,32 @@ export function EditorView() {
   });
   const [isCalculating, setIsCalculating] = useState(false);
   const [hasCalculated, setHasCalculated] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   function patchWindLoads(patch: Partial<WindLoadsState>) {
     setWindLoads((prev) => ({ ...prev, ...patch }));
   }
+
+  // Publicamos el draft del editor en el store compartido en cada cambio
+  // — así la vista de resultados puede detectar si quedó obsoleto.
+  useEffect(() => {
+    const wind: WindParams = {
+      zone: 'A',
+      terrain: windLoads.terrain,
+      cp: windLoads.cp,
+      buildingHeight,
+    };
+    const loads: LoadParams = {
+      additionalDeadLoad: windLoads.additionalDeadLoad,
+      horizontalLiveLoad: 0,
+      serviceClass: FIXED_SERVICE_CLASS,
+    };
+    resultStore.setCurrentDraft({
+      panel: panel.draft,
+      wind,
+      loads,
+    });
+  }, [panel.draft, windLoads, buildingHeight]);
 
   const status: 'draft' | 'modified' | 'ok' | 'warn' | 'bad' = useMemo(() => {
     if (!hasCalculated) return 'draft';
@@ -64,6 +90,7 @@ export function EditorView() {
   async function handleCalculate() {
     if (isCalculating) return;
     if (!panel.isValid) return;
+    setErrorMsg(null);
     setIsCalculating(true);
     try {
       // 1) Commit del draft al active.
@@ -80,12 +107,11 @@ export function EditorView() {
         horizontalLiveLoad: 0,
         serviceClass: FIXED_SERVICE_CLASS,
       };
-      // 3) Solver (mock por ahora).
-      const { result } = runMockSolver({
+      // 3) Solver (backend real con fallback al mock si está caído).
+      const { result, fromBackend, endpoint } = await solveFacade({
         panel: panel.active,
         wind,
         loads,
-        seed: Date.now() % 100000,
       });
       // 4) Persistimos en el store compartido.
       resultStore.setCurrent({
@@ -96,8 +122,19 @@ export function EditorView() {
         calculatedAt: Date.now(),
       });
       setHasCalculated(true);
+      if (!fromBackend) {
+        setErrorMsg(
+          `Backend no disponible en ${endpoint}. Se ha usado el solver local (valores orientativos).`,
+        );
+      }
       // 5) Navegamos a la vista de resultados.
       navigate('#results');
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'Error desconocido al calcular';
+      setErrorMsg(`No se pudo calcular: ${msg}`);
     } finally {
       // Damos un pequeño margen para que se vea el spinner en el editor
       // antes de cambiar de vista (evita parpadeo feo).
@@ -117,6 +154,7 @@ export function EditorView() {
       additionalDeadLoad: DEFAULT_ADDITIONAL_DEAD_LOAD_KGM2,
     });
     setHasCalculated(false);
+    setErrorMsg(null);
     resultStore.clear();
   }
 
@@ -154,6 +192,36 @@ export function EditorView() {
           }}
         >
           {panel.firstError}
+        </div>
+      )}
+
+      {errorMsg && (
+        <div
+          role="status"
+          style={{
+            background: 'rgba(180, 83, 9, 0.08)',
+            border: '1px solid rgba(180, 83, 9, 0.22)',
+            borderLeft: '3px solid var(--warning)',
+            color: 'var(--warning)',
+            padding: '0.5rem 1.25rem',
+            fontSize: '0.82rem',
+            fontWeight: 500,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+          }}
+        >
+          <span>{errorMsg}</span>
+          <code
+            style={{
+              fontSize: 10,
+              color: 'var(--text-muted)',
+              fontFamily: 'JetBrains Mono, monospace',
+            }}
+          >
+            {SOLVER_BASE_URL}
+          </code>
         </div>
       )}
 

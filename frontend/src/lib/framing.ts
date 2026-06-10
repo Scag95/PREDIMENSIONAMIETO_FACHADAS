@@ -4,8 +4,8 @@
  * montantes largos modulares y montantes cortos) a partir del `PanelState`.
  *
  * Reemplaza la función `generateFramingLayout(panel)` que estaba inline en
- * App.tsx (líneas 826-1071). La nueva firma devuelve directamente el array
- * en lugar de hacer `setFramingPieces(...)`, para que sea pura y testeable.
+ * App.tsx (legacy). La nueva firma devuelve directamente el array en lugar
+ * de hacer `setFramingPieces(...)`, para que sea pura y testeable.
  *
  * Unidades:
  *  - Panel y huecos en METROS.
@@ -15,14 +15,8 @@
 
 import type { FramingPiece, Opening, PanelState, Sections } from '../types';
 
-/** Tolerancia geométrica para evitar colisiones entre montantes (m). */
-const MIN_STUD_DISTANCE_M = 0.15;
-/** Tolerancia para colisiones con bordes de huecos (m). */
-const OPENING_EDGE_TOLERANCE_M = 0.005;
-/** Tolerancia para evitar montantes cortos pegados a jambas (m). */
-const SHORT_STUD_EDGE_TOLERANCE_M = 0.01;
-/** Tolerancia mínima para considerar que cabe un montante corto (m). */
-const SHORT_STUD_MIN_LENGTH_M = 0.01;
+/** Pequeño margen (m) para aceptar una pieza cuyo borde toca casi el obstáculo. */
+const OBSTACLE_TOUCH_TOLERANCE_M = 0.01;
 
 interface SectionWidths {
   durmiente: number;
@@ -185,58 +179,116 @@ function makeOpeningFraming(
   return out;
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Distribución de montantes largos y cortos
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Coordenada X del obstáculo y de su "cara interior" (hacia el siguiente gap). */
+interface ObstacleX {
+  /** X de la cara exterior de la pieza (borde izq del panel o jamba-izq). */
+  startX: number;
+  /** X de la cara interior de la pieza (hacia el siguiente gap). */
+  endX: number;
+}
+
+/**
+ * Construye la lista de obstáculos en X que delimitan los huecos disponibles
+ * para colocar montantes largos. Cada hueco (jamba-izq + hueco + jamba-der)
+ * se trata como un único obstáculo, de modo que los gaps resultantes son
+ * exclusivamente las "franjas de pared sólida" entre huecos y entre un hueco
+ * y un borde.
+ *
+ *   - borde-izq:   startX = 0,            endX = w.borde
+ *   - hueco-i:     startX = op[i].x - w.jamba,
+ *                  endX   = op[i].x + op[i].w + w.jamba
+ *   - borde-der:   startX = panel.width - w.borde, endX = panel.width
+ */
+function collectLongStudObstacles(panel: PanelState, w: SectionWidths): ObstacleX[] {
+  const obstacles: ObstacleX[] = [];
+  obstacles.push({ startX: 0, endX: w.borde });
+
+  for (const op of panel.openings) {
+    obstacles.push({
+      startX: op.x - w.jamba,
+      endX: op.x + op.w + w.jamba,
+    });
+  }
+
+  obstacles.push({ startX: panel.width - w.borde, endX: panel.width });
+  return obstacles;
+}
+
+/**
+ * Distribuye montantes en un gap `[start, end]`:
+ *   - `gap < target`                            → ninguno (omisión)
+ *   - `rebalanceCenter && target ≤ gap < 2·target` → un montante centrado
+ *   - en otro caso                              → rejilla a múltiplos de
+ *     `target` desde `start` (k = 1, 2, …), excluyendo los que no caben.
+ *
+ * La rejilla garantiza que:
+ *   - el primer montante está a `target` del obstáculo izquierdo,
+ *   - el último está como mucho a `target` (+tolerancia) del derecho.
+ *
+ * `rebalanceCenter = true` aplica la regla "un montante al medio del gap
+ * cuando no caben dos a `target`". Se usa para montantes largos.
+ * `rebalanceCenter = false` mantiene la rejilla estricta (usado para
+ * montantes cortos, opción "primer corto a `target` de la jamba").
+ */
+function distributeInGap(
+  start: number,
+  end: number,
+  studWidth: number,
+  target: number,
+  rebalanceCenter: boolean,
+): number[] {
+  const gap = end - start;
+  if (gap < target) return [];
+
+  if (rebalanceCenter && gap < 2 * target) {
+    return [start + gap / 2];
+  }
+
+  const out: number[] = [];
+  const maxK = Math.floor((gap - studWidth) / target);
+  for (let k = 1; k <= maxK; k++) {
+    const x = start + k * target;
+    if (x + studWidth <= end + OBSTACLE_TOUCH_TOLERANCE_M) {
+      out.push(x);
+    }
+  }
+  return out;
+}
+
 function makeLongStuds(panel: PanelState, w: SectionWidths): FramingPiece[] {
   const out: FramingPiece[] = [];
   const yStart = w.durmiente;
   const length = panel.height - w.durmiente - w.testero;
   const sec = panel.sections.largo;
+  const target = panel.maxSpacing;
 
-  const numStuds = Math.floor((panel.width - w.borde) / panel.maxSpacing);
+  const obstacles = collectLongStudObstacles(panel, w);
+  const obstaclesOrdered = panel.invertSpacing ? [...obstacles].reverse() : obstacles;
 
-  for (let k = 1; k <= numStuds; k++) {
-    const xMod = panel.invertSpacing
-      ? panel.width - w.borde - k * panel.maxSpacing - w.largo
-      : k * panel.maxSpacing;
-
-    // Distancia mínima a montantes de borde
-    if (xMod < w.borde + MIN_STUD_DISTANCE_M) continue;
-    if (xMod > panel.width - w.borde - w.largo - MIN_STUD_DISTANCE_M) continue;
-
-    // Distancia mínima a jambas de huecos
-    let collides = false;
-    for (const op of panel.openings) {
-      const jambIzqX = op.x - w.jamba;
-      const jambDerX = op.x + op.w;
-      if (
-        Math.abs(xMod - jambIzqX) < MIN_STUD_DISTANCE_M ||
-        Math.abs(xMod - jambDerX) < MIN_STUD_DISTANCE_M
-      ) {
-        collides = true;
-        break;
-      }
+  let counter = 0;
+  for (let i = 0; i < obstaclesOrdered.length - 1; i++) {
+    const prev = obstaclesOrdered[i];
+    const next = obstaclesOrdered[i + 1];
+    const xs = distributeInGap(prev.endX, next.startX, w.largo, target, true);
+    for (const x of xs) {
+      counter += 1;
+      out.push({
+        id: `montante-largo-${counter}`,
+        type: 'montante-largo',
+        name: `Montante Largo (X=${x.toFixed(2)}m)`,
+        x,
+        y: yStart,
+        w: w.largo,
+        h: length,
+        length,
+        sec_b: sec.b,
+        sec_h: sec.h,
+      });
     }
-    if (collides) continue;
-
-    // Saltar si cae dentro del rango horizontal de algún hueco
-    const insideOpening = panel.openings.some(
-      (op) =>
-        xMod + w.largo > op.x - OPENING_EDGE_TOLERANCE_M &&
-        xMod < op.x + op.w + OPENING_EDGE_TOLERANCE_M,
-    );
-    if (insideOpening) continue;
-
-    out.push({
-      id: `montante-largo-${k}`,
-      type: 'montante-largo',
-      name: `Montante Largo (X=${xMod.toFixed(2)}m)`,
-      x: xMod,
-      y: yStart,
-      w: w.largo,
-      h: length,
-      length,
-      sec_b: sec.b,
-      sec_h: sec.h,
-    });
   }
 
   return out;
@@ -245,33 +297,21 @@ function makeLongStuds(panel: PanelState, w: SectionWidths): FramingPiece[] {
 function makeShortStuds(panel: PanelState, w: SectionWidths): FramingPiece[] {
   const out: FramingPiece[] = [];
   const sec = panel.sections.corto;
+  const target = panel.maxSpacing;
 
   panel.openings.forEach((op, idx) => {
-    const numShorts = Math.floor(op.w / panel.maxSpacing);
+    const xs = distributeInGap(op.x, op.x + op.w, w.corto, target, false);
 
-    for (let k = 1; k <= numShorts; k++) {
-      const xCorto = panel.invertSpacing
-        ? op.x + op.w - k * panel.maxSpacing - w.corto
-        : op.x + k * panel.maxSpacing;
-
-      // Que esté dentro del ancho del hueco con tolerancia
-      if (xCorto < op.x + SHORT_STUD_EDGE_TOLERANCE_M) continue;
-      if (xCorto > op.x + op.w - w.corto - SHORT_STUD_EDGE_TOLERANCE_M) continue;
-
-      const distToLeftJamb = Math.abs(xCorto - op.x);
-      const distToRightJamb = Math.abs(xCorto - (op.x + op.w - w.corto));
-      const tooClose =
-        distToLeftJamb < MIN_STUD_DISTANCE_M || distToRightJamb < MIN_STUD_DISTANCE_M;
-
+    for (const x of xs) {
       // ── Tramo superior (sobre el dintel)
       const ySup = op.y + op.h + w.dintel;
       const hSup = panel.height - w.testero - ySup;
-      if (hSup > SHORT_STUD_MIN_LENGTH_M && !tooClose) {
+      if (hSup > 0) {
         out.push({
-          id: `montante-corto-sup-${op.id}-${k}`,
+          id: `montante-corto-sup-${op.id}-${x.toFixed(3)}`,
           type: 'montante-corto-sup',
-          name: `Montante Corto Sup. (Hueco ${idx + 1}, X=${xCorto.toFixed(2)}m)`,
-          x: xCorto,
+          name: `Montante Corto Sup. (Hueco ${idx + 1}, X=${x.toFixed(2)}m)`,
+          x,
           y: ySup,
           w: w.corto,
           h: hSup,
@@ -285,12 +325,12 @@ function makeShortStuds(panel: PanelState, w: SectionWidths): FramingPiece[] {
       if (op.type === 'ventana' && op.y > 0) {
         const yInf = w.durmiente;
         const hInf = op.y - w.alfeizar - yInf;
-        if (hInf > SHORT_STUD_MIN_LENGTH_M && !tooClose) {
+        if (hInf > 0) {
           out.push({
-            id: `montante-corto-inf-${op.id}-${k}`,
+            id: `montante-corto-inf-${op.id}-${x.toFixed(3)}`,
             type: 'montante-corto-inf',
-            name: `Montante Corto Inf. (Hueco ${idx + 1}, X=${xCorto.toFixed(2)}m)`,
-            x: xCorto,
+            name: `Montante Corto Inf. (Hueco ${idx + 1}, X=${x.toFixed(2)}m)`,
+            x,
             y: yInf,
             w: w.corto,
             h: hInf,

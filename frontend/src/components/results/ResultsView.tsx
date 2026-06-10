@@ -13,9 +13,9 @@
  * pulsar Calcular). Si no hay resultado, muestra un estado vacío con CTA
  * para volver al editor.
  *
- * Para esta primera iteración la vista es de sólo lectura — sólo permite
- * volver al diseño o recalcular. La edición de parámetros se hace en la
- * vista del editor.
+ * isStale: consulta `resultStore.isStale()` para mostrar el sello
+ * "Resultado obsoleto" cuando el editor ha cambiado algo después del
+ * último Calcular. Pasamos ese flag a `StatusHero` que ya lo pinta.
  */
 
 import { useMemo, useState } from 'react';
@@ -31,7 +31,7 @@ import { SectionTitle } from './SectionTitle';
 
 import { useResultStore, resultStore } from '../../state/resultStore';
 import { navigate } from '../../lib/nav';
-import { runMockSolver } from '../../lib/mockSolver';
+import { solveFacade } from '../../lib/api';
 import { ELEMENT_LABEL, ELEMENT_ORDER } from '../../lib/sections';
 import type { LoadParams } from '../../types';
 
@@ -43,13 +43,17 @@ const DEFAULT_LOADS: LoadParams = {
 
 export function ResultsView() {
   const stored = useResultStore((s) => s.current);
+  const version = useResultStore((s) => s.version);
   const [isCalculating, setIsCalculating] = useState(false);
   const [projectName] = useState('Panel sin nombre');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // El flag "Resultado obsoleto" se gestiona a nivel de hash: cuando el
-  // usuario está aquí, mostramos el último cálculo válido. Si en un
-  // futuro persistimos el draft podríamos compararlo con el snapshot.
-  const isStale = false;
+  // `version` se incluye como dep para que el componente re-evalúe
+  // `isStale()` cuando el editor publica un nuevo draft.
+  const isStale = useMemo(() => {
+    void version;
+    return resultStore.isStale();
+  }, [version, stored]);
 
   const topbarStatus: 'draft' | 'modified' | 'ok' | 'warn' | 'bad' = useMemo(() => {
     if (!stored) return 'draft';
@@ -69,13 +73,13 @@ export function ResultsView() {
       return;
     }
     if (isCalculating) return;
+    setErrorMsg(null);
     setIsCalculating(true);
     try {
-      const { result } = runMockSolver({
+      const { result, fromBackend, endpoint } = await solveFacade({
         panel: stored.panelSnapshot,
         wind: stored.wind,
         loads: stored.loads,
-        seed: Date.now() % 100000,
       });
       resultStore.setCurrent({
         result,
@@ -84,6 +88,17 @@ export function ResultsView() {
         loads: stored.loads,
         calculatedAt: Date.now(),
       });
+      if (!fromBackend) {
+        setErrorMsg(
+          `Backend no disponible en ${endpoint}. Se ha usado el solver local (valores orientativos).`,
+        );
+      }
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'Error desconocido al recalcular';
+      setErrorMsg(`No se pudo recalcular: ${msg}`);
     } finally {
       // Margen para que se vea el spinner.
       await new Promise((r) => setTimeout(r, 500));
@@ -218,6 +233,23 @@ export function ResultsView() {
         onCalculate={handleRecalculate}
         onBackToEditor={handleBackToEditor}
       />
+
+      {errorMsg && (
+        <div
+          role="status"
+          style={{
+            background: 'rgba(180, 83, 9, 0.08)',
+            border: '1px solid rgba(180, 83, 9, 0.22)',
+            borderLeft: '3px solid var(--warning)',
+            color: 'var(--warning)',
+            padding: '0.5rem 1.25rem',
+            fontSize: '0.82rem',
+            fontWeight: 500,
+          }}
+        >
+          {errorMsg}
+        </div>
+      )}
 
       <main
         style={{
