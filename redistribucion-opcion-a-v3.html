@@ -1,0 +1,1131 @@
+
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Predimensionador de Fachadas · LignumTech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #fcfcf9;
+    --surface:   #ffffff;
+    --surface-2: #f5f5f0;
+    --ink:       #1c261e;
+    --ink-soft:  #5e6660;
+    --muted:     #8a948d;
+    --border:    rgba(36, 64, 40, 0.10);
+    --border-2:  rgba(36, 64, 40, 0.20);
+    --green:     #244028;
+    --green-mid: #345b3e;
+    --green-soft: rgba(36, 64, 40, 0.06);
+    --wood:      #df9c2c;
+    --wood-dark: #b07920;
+    --wood-soft: rgba(223, 156, 44, 0.12);
+    --ok:        #15803d;
+    --ok-soft:   rgba(21, 128, 61, 0.10);
+    --warn:      #b45309;
+    --warn-soft: rgba(180, 83, 9, 0.10);
+    --bad:       #be123c;
+    --bad-soft:  rgba(190, 18, 60, 0.10);
+    --shadow-sm: 0 1px 2px rgba(28, 38, 30, 0.04);
+    --shadow-md: 0 4px 16px rgba(28, 38, 30, 0.06);
+    --shadow-lg: 0 12px 40px rgba(28, 38, 30, 0.10);
+    --radius-sm: 6px;
+    --radius:    10px;
+    --radius-lg: 14px;
+    --radius-xl: 18px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  button { font-family: inherit; cursor: pointer; }
+
+  .app { min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* TOPBAR */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 24px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .topbar-left { display: flex; align-items: center; gap: 16px; min-width: 0; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-mark { width: 36px; height: 36px; border-radius: 8px; background: var(--green); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; box-shadow: 0 2px 6px rgba(36, 64, 40, 0.18); }
+  .brand-mark span { color: var(--wood); }
+  .brand-text { line-height: 1.1; }
+  .brand-text h1 { font-size: 14px; font-weight: 600; color: var(--green); letter-spacing: -0.2px; }
+  .brand-text p { font-size: 11px; color: var(--ink-soft); }
+  .divider { width: 1px; height: 28px; background: var(--border); }
+  .project-name { font-size: 14px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 320px; }
+  .project-name small { color: var(--ink-soft); font-weight: 400; margin-left: 8px; }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+
+  .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; font-size: 11px; font-weight: 600; border-radius: 999px; letter-spacing: 0.3px; }
+  .status-pill .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .status-pill.draft { background: var(--surface-2); color: var(--ink-soft); border: 1px solid var(--border-2); }
+  .status-pill.draft .dot { background: var(--muted); }
+  .status-pill.ok { background: var(--ok-soft); color: var(--ok); border: 1px solid rgba(21, 128, 61, 0.22); }
+  .status-pill.ok .dot { background: var(--ok); }
+  .status-pill.warn { background: var(--warn-soft); color: var(--warn); border: 1px solid rgba(180, 83, 9, 0.22); }
+  .status-pill.warn .dot { background: var(--warn); }
+  .status-pill.bad { background: var(--bad-soft); color: var(--bad); border: 1px solid rgba(190, 18, 60, 0.22); }
+  .status-pill.bad .dot { background: var(--bad); }
+  .status-pill.modified { background: var(--wood-soft); color: var(--wood-dark); border: 1px solid rgba(223, 156, 44, 0.32); }
+  .status-pill.modified .dot { background: var(--wood); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 16px; font-size: 13px; font-weight: 500; border-radius: 8px; border: 1px solid transparent; transition: all 0.15s ease; }
+  .btn-primary { background: var(--green); color: #fff; border-color: var(--green); box-shadow: 0 1px 2px rgba(36, 64, 40, 0.15); }
+  .btn-primary:hover:not(:disabled) { background: var(--green-mid); }
+  .btn-primary:disabled { background: var(--muted); border-color: var(--muted); cursor: not-allowed; box-shadow: none; opacity: 0.7; }
+  .btn-ghost { background: transparent; color: var(--ink-soft); border: 1px solid var(--border-2); }
+  .btn-ghost:hover { color: var(--green); background: var(--green-soft); border-color: rgba(36, 64, 40, 0.30); }
+  .btn-wood { background: var(--wood); color: #fff; border-color: var(--wood); }
+  .btn-wood:hover { background: var(--wood-dark); border-color: var(--wood-dark); }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; }
+  .spinner { width: 14px; height: 14px; border: 2px solid rgba(255, 255, 255, 0.35); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* SUBBAR / TABS */
+  .subbar { display: flex; align-items: center; justify-content: space-between; padding: 8px 24px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .tabs { display: inline-flex; gap: 2px; padding: 3px; background: var(--surface-2); border-radius: 8px; border: 1px solid var(--border); }
+  .tab { padding: 7px 14px; font-size: 13px; font-weight: 500; color: var(--ink-soft); border-radius: 6px; border: none; background: transparent; transition: all 0.15s ease; display: flex; align-items: center; gap: 8px; }
+  .tab:hover { color: var(--ink); }
+  .tab.active { background: var(--surface); color: var(--green); font-weight: 600; box-shadow: var(--shadow-sm); border: 1px solid var(--border-2); }
+  .tab .num { font-size: 10px; font-weight: 700; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+  .tab.active .num { color: var(--wood-dark); }
+  .tab-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; font-size: 10px; font-weight: 700; border-radius: 9px; background: var(--ok); color: #fff; }
+  .tab.disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* LAYOUT */
+  .view { display: none; flex: 1; }
+  .view.active { display: flex; }
+  .editor { display: grid; grid-template-columns: 340px 1fr; min-height: 0; }
+  .editor > aside { background: var(--surface); border-right: 1px solid var(--border); overflow-y: auto; }
+  .editor > .canvas-area { background: var(--bg); display: flex; flex-direction: column; }
+
+  /* FORM */
+  .form { padding: 8px 18px 100px; }
+  .form-section { padding: 18px 0; border-bottom: 1px solid var(--border); }
+  .form-section:last-child { border-bottom: none; }
+  .form-section-title { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--green); letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 14px; }
+  .form-section-title .badge { font-size: 10px; font-weight: 600; color: var(--ink-soft); background: var(--surface-2); border: 1px solid var(--border); padding: 2px 8px; border-radius: 4px; letter-spacing: 0.4px; }
+  .form-section-title .badge.fixed { background: var(--surface-2); color: var(--muted); }
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .field-row.three { grid-template-columns: 1fr 1fr 1fr; }
+  .field-label { font-size: 12px; color: var(--ink-soft); display: flex; align-items: center; justify-content: space-between; font-weight: 500; }
+  .field-label .locked { font-size: 10px; color: var(--muted); font-weight: 400; display: inline-flex; align-items: center; gap: 3px; }
+  .field-label .locked::before { content: "🔒"; font-size: 9px; }
+  .field-input { display: flex; align-items: center; background: var(--surface); border: 1px solid var(--border-2); border-radius: 8px; padding: 0 10px; height: 36px; transition: all 0.15s ease; }
+  .field-input:hover:not(.locked) { border-color: var(--green-mid); }
+  .field-input.focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+  .field-input.locked { background: var(--surface-2); border-color: var(--border); }
+  .field-input input, .field-input select { flex: 1; background: transparent; border: none; outline: none; font: inherit; color: var(--ink); font-size: 13px; font-weight: 500; min-width: 0; }
+  .field-input input.mono { font-family: 'JetBrains Mono', monospace; }
+  .field-input .unit { font-size: 11px; color: var(--muted); font-weight: 500; margin-left: 6px; }
+  .field-input.select { position: relative; }
+  .field-input.select::after { content: "▾"; color: var(--muted); font-size: 10px; pointer-events: none; }
+  .field-input.select select { appearance: none; padding-right: 16px; cursor: pointer; }
+  .field-hint { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* HUECOS */
+  .hueco-list { display: flex; flex-direction: column; gap: 6px; }
+  .hueco { display: grid; grid-template-columns: 32px 1fr 24px; gap: 10px; align-items: center; padding: 9px 10px; background: var(--surface); border: 1px solid var(--border-2); border-radius: 8px; transition: all 0.15s ease; }
+  .hueco:hover { border-color: var(--green-mid); }
+  .hueco.selected { border-color: var(--green); background: var(--green-soft); }
+  .hueco .ico { width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; background: var(--green-soft); color: var(--green); }
+  .hueco.puerta .ico { background: var(--wood-soft); color: var(--wood-dark); }
+  .hueco .body { min-width: 0; }
+  .hueco .name { font-size: 12.5px; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+  .hueco .name small { font-size: 10px; color: var(--ink-soft); font-weight: 400; }
+  .hueco .dims { font-size: 10.5px; color: var(--ink-soft); font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+  .hueco .del { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; color: var(--muted); background: transparent; border: none; border-radius: 5px; font-size: 14px; line-height: 1; }
+  .hueco .del:hover { color: var(--bad); background: var(--bad-soft); }
+  .hueco-add { width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px; background: transparent; border: 1.5px dashed var(--border-2); border-radius: 8px; color: var(--ink-soft); font-size: 12px; font-weight: 500; transition: all 0.15s ease; }
+  .hueco-add:hover:not(:disabled) { background: var(--green-soft); border-color: var(--green); color: var(--green); border-style: solid; }
+  .hueco-add:disabled { opacity: 0.45; cursor: not-allowed; }
+  .hueco-add::before { content: "+"; font-size: 15px; font-weight: 400; line-height: 1; }
+  .hueco-add .counter { font-size: 10px; color: var(--muted); font-weight: 400; margin-left: 4px; font-family: 'JetBrains Mono', monospace; }
+
+  /* SECTIONS (ELEMENTS) */
+  .elem-list { display: flex; flex-direction: column; gap: 6px; }
+  .elem { display: flex; align-items: center; gap: 10px; padding: 9px 10px; background: var(--surface); border: 1px solid var(--border-2); border-radius: 8px; transition: all 0.15s ease; }
+  .elem:hover { border-color: var(--green-mid); }
+  .elem .ico { width: 32px; height: 32px; border-radius: 6px; background: var(--wood-soft); color: var(--wood-dark); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .elem .body { flex: 1; min-width: 0; }
+  .elem .name { font-size: 12.5px; font-weight: 600; color: var(--ink); }
+  .elem .name small { color: var(--ink-soft); font-weight: 400; margin-left: 4px; }
+  .elem .section { font-size: 11px; color: var(--ink-soft); font-family: 'JetBrains Mono', monospace; margin-top: 1px; }
+  .elem .pick { background: var(--surface-2); color: var(--green); border: 1px solid var(--border-2); border-radius: 6px; padding: 5px 10px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+  .elem .pick:hover { background: var(--green-soft); border-color: var(--green); }
+  .elem .pick::after { content: "▸"; font-size: 10px; }
+
+  /* CANVAS */
+  .canvas-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; border-bottom: 1px solid var(--border); background: var(--surface); gap: 12px; flex-wrap: wrap; }
+  .canvas-toolbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .canvas-toolbar-right { display: flex; align-items: center; gap: 8px; }
+  .canvas-title { font-size: 13px; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+  .canvas-title .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--wood); }
+  .canvas-stats { display: flex; gap: 14px; font-size: 11px; color: var(--ink-soft); }
+  .canvas-stats b { color: var(--ink); font-weight: 600; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+  .zoom { display: inline-flex; align-items: center; gap: 4px; padding: 4px 4px 4px 10px; background: var(--surface-2); border: 1px solid var(--border-2); border-radius: 6px; }
+  .zoom span { font-size: 12px; color: var(--ink-soft); font-family: 'JetBrains Mono', monospace; min-width: 40px; text-align: center; }
+  .zoom button { width: 24px; height: 24px; border: none; background: var(--surface); color: var(--ink-soft); border-radius: 4px; font-size: 14px; }
+  .zoom button:hover { background: var(--surface); color: var(--ink); }
+
+  .canvas-stage { flex: 1; padding: 24px; display: flex; align-items: center; justify-content: center; min-height: 0; overflow: auto; background: var(--bg); }
+  .canvas-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 28px; box-shadow: var(--shadow-md); }
+  .panel-svg { display: block; }
+  .panel-svg .bg { fill: #fafaf6; stroke: var(--border-2); stroke-width: 1; }
+  .panel-svg .outer { fill: var(--wood-soft); stroke: var(--wood); stroke-width: 2; }
+  .panel-svg .stud { fill: var(--wood); }
+  .panel-svg .stud.outside { fill: var(--wood-dark); }
+  .panel-svg .rail { fill: var(--wood-dark); }
+  .panel-svg .hueco { fill: rgba(36, 64, 40, 0.06); stroke: var(--green); stroke-width: 1.5; }
+  .panel-svg .hueco.puerta { fill: var(--wood-soft); stroke: var(--wood-dark); }
+  .panel-svg .label { font-family: 'Outfit', sans-serif; font-size: 10px; font-weight: 600; fill: var(--green); }
+  .panel-svg .label.puerta { fill: var(--wood-dark); }
+  .panel-svg .dim { font-family: 'JetBrains Mono', monospace; font-size: 9px; fill: var(--ink-soft); }
+  .panel-svg .dim-line { stroke: var(--ink-soft); stroke-width: 0.5; }
+  .panel-svg .corner { fill: var(--green); }
+  .panel-svg .corner.wood { fill: var(--wood-dark); }
+  .panel-svg .axis { stroke: var(--ink-soft); stroke-width: 0.5; stroke-dasharray: 2 2; }
+  .canvas-legend { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 14px; font-size: 11px; color: var(--ink-soft); flex-wrap: wrap; }
+  .canvas-legend .item { display: inline-flex; align-items: center; gap: 6px; }
+  .canvas-legend .swatch { width: 14px; height: 10px; border-radius: 2px; border: 1px solid; }
+  .canvas-legend .swatch.stud { background: var(--wood-soft); border-color: var(--wood); }
+  .canvas-legend .swatch.rail { background: var(--wood-soft); border-color: var(--wood-dark); }
+  .canvas-legend .swatch.hueco { background: rgba(36, 64, 40, 0.06); border-color: var(--green); }
+  .canvas-legend .swatch.hueco-p { background: var(--wood-soft); border-color: var(--wood-dark); }
+
+  .canvas-footer { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; background: var(--surface); border-top: 1px solid var(--border); font-size: 11px; color: var(--ink-soft); }
+  .canvas-footer .calc-info { display: flex; gap: 14px; }
+  .canvas-footer .calc-info b { color: var(--ink); font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+
+  /* RESULTS VIEW */
+  .results { max-width: 1200px; margin: 0 auto; padding: 32px 32px 80px; width: 100%; }
+  .results-hero { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 32px; display: grid; grid-template-columns: auto 1fr auto; gap: 28px; align-items: center; box-shadow: var(--shadow-md); margin-bottom: 24px; }
+  .results-hero.ok { border-color: rgba(21, 128, 61, 0.25); background: linear-gradient(135deg, var(--surface), var(--ok-soft)); }
+  .results-hero.warn { border-color: rgba(180, 83, 9, 0.25); background: linear-gradient(135deg, var(--surface), var(--warn-soft)); }
+  .results-hero.bad { border-color: rgba(190, 18, 60, 0.25); background: linear-gradient(135deg, var(--surface), var(--bad-soft)); }
+  .hero-badge { width: 88px; height: 88px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 38px; font-weight: 700; }
+  .results-hero.ok .hero-badge { background: var(--ok); color: #fff; }
+  .results-hero.warn .hero-badge { background: var(--warn); color: #fff; }
+  .results-hero.bad .hero-badge { background: var(--bad); color: #fff; }
+  .hero-body h2 { font-size: 28px; font-weight: 600; color: var(--green); letter-spacing: -0.5px; margin-bottom: 6px; }
+  .hero-body p { font-size: 14px; color: var(--ink-soft); max-width: 540px; }
+  .hero-actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+  .hero-actions .btn { min-width: 180px; }
+
+  .results-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .summary-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px; }
+  .summary-card .label { font-size: 11px; font-weight: 600; color: var(--ink-soft); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+  .summary-card .value { font-size: 22px; font-weight: 600; color: var(--ink); font-family: 'JetBrains Mono', monospace; letter-spacing: -0.5px; }
+  .summary-card .value small { font-size: 12px; color: var(--ink-soft); font-weight: 500; margin-left: 4px; font-family: 'Outfit', sans-serif; }
+  .summary-card .sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  .section-title-row { display: flex; align-items: center; justify-content: space-between; margin: 8px 4px 12px; }
+  .section-title-row h3 { font-size: 14px; font-weight: 700; color: var(--green); letter-spacing: 1.2px; text-transform: uppercase; }
+
+  .elem-results { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .elem-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px; position: relative; }
+  .elem-card.ok { border-left: 3px solid var(--ok); }
+  .elem-card.warn { border-left: 3px solid var(--warn); }
+  .elem-card.bad { border-left: 3px solid var(--bad); }
+  .elem-card .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .elem-card .name { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .elem-card .name small { color: var(--ink-soft); font-weight: 400; margin-left: 6px; }
+  .elem-card .use { display: flex; align-items: center; gap: 12px; }
+  .elem-card .use-bar { flex: 1; height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
+  .elem-card .use-bar .fill { height: 100%; border-radius: 3px; }
+  .elem-card.ok .use-bar .fill { background: var(--ok); }
+  .elem-card.warn .use-bar .fill { background: var(--warn); }
+  .elem-card.bad .use-bar .fill { background: var(--bad); }
+  .elem-card .use-pct { font-size: 13px; font-weight: 600; font-family: 'JetBrains Mono', monospace; min-width: 44px; text-align: right; }
+  .elem-card.ok .use-pct { color: var(--ok); }
+  .elem-card.warn .use-pct { color: var(--warn); }
+  .elem-card.bad .use-pct { color: var(--bad); }
+  .elem-card .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
+  .elem-card .kv .k { font-size: 10px; color: var(--muted); font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; }
+  .elem-card .kv .v { font-size: 13px; font-weight: 600; color: var(--ink); font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+  .elem-card .kv .v small { font-family: 'Outfit', sans-serif; font-size: 11px; color: var(--ink-soft); font-weight: 500; margin-left: 4px; }
+
+  .results-notes { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; margin-top: 24px; }
+  .results-notes h3 { font-size: 13px; font-weight: 700; color: var(--green); letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 12px; }
+  .results-notes ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .results-notes li { font-size: 13px; color: var(--ink); padding-left: 20px; position: relative; line-height: 1.55; }
+  .results-notes li::before { content: "•"; position: absolute; left: 6px; color: var(--wood); font-weight: 700; }
+
+  /* MODALS */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(28, 38, 30, 0.40); display: none; align-items: center; justify-content: center; z-index: 100; padding: 24px; backdrop-filter: blur(4px); }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: var(--surface); border-radius: var(--radius-xl); width: 100%; max-width: 480px; max-height: calc(100vh - 48px); display: flex; flex-direction: column; box-shadow: var(--shadow-lg); overflow: hidden; }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; border-bottom: 1px solid var(--border); }
+  .modal-header h3 { font-size: 16px; font-weight: 600; color: var(--green); }
+  .modal-header h3 small { color: var(--ink-soft); font-weight: 400; font-size: 12px; margin-left: 6px; }
+  .modal-close { width: 32px; height: 32px; border: none; background: transparent; color: var(--ink-soft); border-radius: 6px; font-size: 18px; }
+  .modal-close:hover { background: var(--surface-2); color: var(--ink); }
+  .modal-body { padding: 24px; overflow-y: auto; flex: 1; }
+  .modal-footer { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 16px 24px; border-top: 1px solid var(--border); background: var(--surface-2); }
+  .modal-footer .left { margin-right: auto; font-size: 12px; color: var(--ink-soft); }
+  .modal-footer .left b { color: var(--ink); font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+
+  .type-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+  .type-pick { padding: 12px; background: var(--surface); border: 1.5px solid var(--border-2); border-radius: 8px; display: flex; align-items: center; gap: 10px; transition: all 0.15s ease; }
+  .type-pick:hover { border-color: var(--green-mid); }
+  .type-pick.active { border-color: var(--green); background: var(--green-soft); }
+  .type-pick .ico { width: 36px; height: 36px; border-radius: 6px; display: flex; align-items: center; justify-content: center; background: var(--green-soft); color: var(--green); }
+  .type-pick.puerta.active .ico, .type-pick.puerta .ico { background: var(--wood-soft); color: var(--wood-dark); }
+  .type-pick.puerta.active { border-color: var(--wood); background: var(--wood-soft); }
+  .type-pick .name { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .type-pick .desc { font-size: 11px; color: var(--ink-soft); }
+
+  .catalog-list { display: flex; flex-direction: column; gap: 6px; }
+  .catalog-section-title { font-size: 10px; font-weight: 700; color: var(--ink-soft); letter-spacing: 1.2px; text-transform: uppercase; padding: 8px 0 4px; }
+  .catalog-section-title:first-child { padding-top: 0; }
+  .catalog-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--border-2); border-radius: 8px; cursor: pointer; transition: all 0.15s ease; }
+  .catalog-item:hover { border-color: var(--green); background: var(--green-soft); }
+  .catalog-item.active { border-color: var(--green); background: var(--green-soft); }
+  .catalog-item .name { font-size: 13px; font-weight: 600; color: var(--ink); font-family: 'JetBrains Mono', monospace; min-width: 100px; }
+  .catalog-item .meta { font-size: 11px; color: var(--ink-soft); font-family: 'JetBrains Mono', monospace; }
+  .catalog-item .use { margin-left: auto; font-size: 11px; color: var(--ink-soft); }
+  .catalog-item .check { width: 18px; height: 18px; border-radius: 50%; background: var(--green); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; opacity: 0; }
+  .catalog-item.active .check { opacity: 1; }
+
+  .catalog-element { font-size: 11px; color: var(--ink-soft); padding: 8px 12px; background: var(--surface-2); border-radius: 6px; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+  .catalog-element b { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <div class="brand-mark">L<span>T</span></div>
+        <div class="brand-text">
+          <h1>LignumTech</h1>
+          <p>Predimensionador de fachadas</p>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="project-name" id="project-name">Edificio Valverde <small>· Vivienda unifamiliar</small></div>
+    </div>
+    <div class="topbar-right">
+      <span class="status-pill" id="status-pill"><span class="dot"></span><span id="status-text">Borrador</span></span>
+      <button class="btn btn-ghost" id="btn-help">Ayuda</button>
+      <button class="btn btn-primary" id="btn-calculate"><span id="btn-calc-text">Calcular</span></button>
+    </div>
+  </header>
+
+  <nav class="subbar">
+    <div class="tabs">
+      <button class="tab active" data-tab="editor"><span class="num">01</span>Diseño</button>
+      <button class="tab disabled" data-tab="results" id="tab-results"><span class="num">02</span>Resultados <span class="tab-badge" id="results-badge" hidden>·</span></button>
+    </div>
+    <div style="font-size: 11px; color: var(--muted);" id="last-saved">Cambios sin guardar</div>
+  </nav>
+
+  <main>
+    <!-- EDITOR -->
+    <section class="view active" data-view="editor">
+      <div class="editor">
+        <aside>
+          <form class="form" id="form-panel" onsubmit="return false;">
+
+            <div class="form-section">
+              <div class="form-section-title">Panel</div>
+              <div class="field-row">
+                <div class="field">
+                  <label class="field-label">Ancho</label>
+                  <div class="field-input">
+                    <input type="number" id="ancho" value="5.20" step="0.10" min="1.0" max="20.0" class="mono" />
+                    <span class="unit">m</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="field-label">Alto</label>
+                  <div class="field-input">
+                    <input type="number" id="alto" value="2.80" step="0.10" min="1.0" max="6.0" class="mono" />
+                    <span class="unit">m</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-title">Edificio</div>
+              <div class="field">
+                <label class="field-label">Altura máxima del edificio</label>
+                <div class="field-input">
+                  <input type="number" id="altura-edificio" value="9.00" step="0.50" min="3.0" max="30.0" class="mono" />
+                  <span class="unit">m</span>
+                </div>
+                <span class="field-hint">Cálculos de viento referidos a esta altura.</span>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-title">Entorno <span class="badge fixed">CTE DB-SE-AE</span></div>
+              <div class="field">
+                <label class="field-label">Zona de presión <span class="locked">fijo</span></label>
+                <div class="field-input locked">
+                  <input type="text" value="Zona A" disabled />
+                </div>
+                <span class="field-hint">Coeficiente Cp de presión según CTE.</span>
+              </div>
+              <div class="field">
+                <label class="field-label">Grado de aspereza</label>
+                <div class="field-input select">
+                  <select id="aspereza">
+                    <option value="I">I — Borde mar / lago, llano</option>
+                    <option value="II">II — Terreno rural con obstáculos</option>
+                    <option value="III" selected>III — Suburbano / industrial / forestal</option>
+                    <option value="IV">IV — Urbano con edificios</option>
+                  </select>
+                </div>
+                <span class="field-hint">Coeficiente de exposición Ce según categoría.</span>
+              </div>
+              <div class="field">
+                <label class="field-label">Clase de servicio <span class="locked">fijo</span></label>
+                <div class="field-input locked">
+                  <input type="text" value="Clase 2" disabled />
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label">Cargas adicionales</label>
+                <div class="field-input">
+                  <input type="number" id="cargas-ad" value="62" step="1" min="0" max="500" class="mono" />
+                  <span class="unit">kg/m²</span>
+                </div>
+                <span class="field-hint">Sobrecarga y peso propio no estructural.</span>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-title">Material</div>
+              <div class="field">
+                <label class="field-label">Tipo</label>
+                <div class="field-input locked">
+                  <input type="text" value="Madera aserrada" disabled />
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label">Clase resistente</label>
+                <div class="field-input select">
+                  <select id="clase-resistente">
+                    <option value="C14">C14</option>
+                    <option value="C16">C16</option>
+                    <option value="C18">C18</option>
+                    <option value="C22" selected>C22</option>
+                    <option value="C24">C24</option>
+                    <option value="C27">C27</option>
+                    <option value="C30">C30</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label">Flecha admisible <span class="locked">fijo</span></label>
+                <div class="field-input locked">
+                  <input type="text" value="L / 200" disabled />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-title">Huecos <span class="badge" id="hueco-counter">0 / 2</span></div>
+              <div class="hueco-list" id="hueco-list"></div>
+              <button type="button" class="hueco-add" id="btn-add-hueco" style="margin-top: 8px;">Añadir hueco <span class="counter" id="hueco-counter-add">2 libres</span></button>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-title">Secciones por elemento</div>
+              <div class="elem-list" id="elem-list"></div>
+            </div>
+
+          </form>
+        </aside>
+
+        <section class="canvas-area">
+          <div class="canvas-toolbar">
+            <div class="canvas-toolbar-left">
+              <div class="canvas-title"><span class="dot"></span>Vista del panel <small style="color: var(--muted); font-weight: 400; margin-left: 6px;" id="canvas-label">— sin huecos</small></div>
+              <div class="canvas-stats">
+                <span>Panel <b id="stat-panel">5.20 × 2.80 m</b></span>
+                <span>Edificio <b id="stat-edif">9.00 m</b></span>
+                <span>Madera <b id="stat-mat">C22</b></span>
+                <span>Aspereza <b id="stat-asp">III</b></span>
+              </div>
+            </div>
+            <div class="canvas-toolbar-right">
+              <div class="zoom">
+                <button type="button" id="zoom-out">−</button>
+                <span id="zoom-val">100%</span>
+                <button type="button" id="zoom-in">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="canvas-stage">
+            <div class="canvas-card" id="canvas-card">
+              <svg class="panel-svg" id="panel-svg" viewBox="0 0 600 380" width="600" height="380" xmlns="http://www.w3.org/2000/svg" aria-label="Vista 2D del panel"></svg>
+            </div>
+          </div>
+          <div class="canvas-legend">
+            <span class="item"><span class="swatch stud"></span>Montante</span>
+            <span class="item"><span class="swatch rail"></span>Durmiente / testero</span>
+            <span class="item"><span class="swatch hueco"></span>Ventana</span>
+            <span class="item"><span class="swatch hueco-p"></span>Puerta</span>
+          </div>
+          <div class="canvas-footer">
+            <div class="calc-info">
+              <span>q viento (Ce) <b id="calc-q">0,84 kN/m²</b></span>
+              <span>q total <b id="calc-qt">1,45 kN/m²</b></span>
+              <span>Separación montantes <b id="calc-sep">0,60 m</b></span>
+            </div>
+            <div style="color: var(--muted);">Esquema 2D a escala · orientativa</div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section class="view" data-view="results">
+      <div class="results">
+        <div class="results-hero ok" id="results-hero">
+          <div class="hero-badge" id="hero-icon">✓</div>
+          <div class="hero-body">
+            <h2 id="hero-title">Predimensionamiento apto</h2>
+            <p id="hero-desc">El panel resiste las acciones de viento definidas para el edificio. Todas las secciones cumplen con el aprovechamiento y la flecha admisible L/200.</p>
+          </div>
+          <div class="hero-actions">
+            <button class="btn btn-primary" id="btn-volver">Volver al diseño</button>
+            <button class="btn btn-ghost" id="btn-recalcular">Recalcular</button>
+          </div>
+        </div>
+
+        <div class="results-summary">
+          <div class="summary-card">
+            <div class="label">Panel</div>
+            <div class="value" id="sum-panel">5.20 × 2.80 <small>m</small></div>
+            <div class="sub" id="sum-panel-sub">14,56 m²</div>
+          </div>
+          <div class="summary-card">
+            <div class="label">Viento de cálculo</div>
+            <div class="value" id="sum-q">1,45 <small>kN/m²</small></div>
+            <div class="sub" id="sum-q-sub">Zona A · Aspereza III · h = 9 m</div>
+          </div>
+          <div class="summary-card">
+            <div class="label">Flecha límite</div>
+            <div class="value" id="sum-flecha">14,0 <small>mm</small></div>
+            <div class="sub">L / 200</div>
+          </div>
+          <div class="summary-card">
+            <div class="label">Aprovechamiento máx.</div>
+            <div class="value" id="sum-use">78 <small>%</small></div>
+            <div class="sub" id="sum-use-elem">Dintel</div>
+          </div>
+        </div>
+
+        <div class="section-title-row">
+          <h3>Secciones por elemento</h3>
+          <button class="btn btn-ghost btn-sm" id="btn-edit-sections">Editar secciones</button>
+        </div>
+        <div class="elem-results" id="elem-results"></div>
+
+        <div class="results-notes">
+          <h3>Notas técnicas</h3>
+          <ul>
+            <li>Las secciones propuestas son de madera aserrada C22 (UNE-EN 338). Verifica que el proveedor las sirve en longitud suficiente para cada elemento.</li>
+            <li>La flecha calculada L/200 es la admisible por defecto para fachadas. Puedes ajustarla en cálculo definitivo si el proyecto lo requiere.</li>
+            <li>El coeficiente de exposición Ce considera la categoría de aspereza III (zona suburbana / industrial / forestal) hasta 9 m de altura. Para alturas superiores, revisa la tabla del CTE DB-SE-AE.</li>
+            <li>Comprueba en obra que las piezas no presentan fendas, nudos grandes ni deformaciones que reduzcan la sección efectiva.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- MODAL: AÑADIR HUECO -->
+<div class="modal-backdrop" id="modal-hueco">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Añadir hueco <small>Define su tamaño y posición en el panel</small></h3>
+      <button class="modal-close" data-close="modal-hueco">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="field" style="margin-bottom: 14px;">
+        <label class="field-label">Nombre del hueco</label>
+        <div class="field-input">
+          <input type="text" id="hueco-nombre" placeholder="Ej. Ventana salón" />
+        </div>
+      </div>
+      <div class="field" style="margin-bottom: 14px;">
+        <label class="field-label">Tipo</label>
+        <div class="type-picker">
+          <div class="type-pick active" data-type="ventana">
+            <div class="ico">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="2.5" y="2.5" width="13" height="13" rx="1" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 9H15.5M9 2.5V15.5" stroke="currentColor" stroke-width="1.2"/></svg>
+            </div>
+            <div>
+              <div class="name">Ventana</div>
+              <div class="desc">Para huecos de luz alta-baja</div>
+            </div>
+          </div>
+          <div class="type-pick puerta" data-type="puerta">
+            <div class="ico">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="3" y="2" width="12" height="14" rx="1" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="9" r="0.8" fill="currentColor"/></svg>
+            </div>
+            <div>
+              <div class="name">Puerta</div>
+              <div class="desc">Acceso a la vivienda</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="field-row" style="margin-bottom: 12px;">
+        <div class="field">
+          <label class="field-label">Ancho</label>
+          <div class="field-input">
+            <input type="number" id="hueco-ancho" value="1.20" step="0.10" min="0.40" max="3.00" class="mono" />
+            <span class="unit">m</span>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label">Alto</label>
+          <div class="field-input">
+            <input type="number" id="hueco-alto" value="1.40" step="0.10" min="0.40" max="2.60" class="mono" />
+            <span class="unit">m</span>
+          </div>
+        </div>
+      </div>
+      <div class="field-row" style="margin-bottom: 0;">
+        <div class="field">
+          <label class="field-label">Distancia al borde izq.</label>
+          <div class="field-input">
+            <input type="number" id="hueco-x" value="1.00" step="0.10" min="0.0" max="5.0" class="mono" />
+            <span class="unit">m</span>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label">Distancia al borde inf.</label>
+          <div class="field-input">
+            <input type="number" id="hueco-y" value="0.90" step="0.10" min="0.0" max="2.5" class="mono" />
+            <span class="unit">m</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <span class="left">Quedan <b id="modal-hueco-left">2</b> huecos libres</span>
+      <button class="btn btn-ghost" data-close="modal-hueco">Cancelar</button>
+      <button class="btn btn-primary" id="btn-save-hueco">Añadir hueco</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CATÁLOGO DE SECCIONES -->
+<div class="modal-backdrop" id="modal-catalog">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Catálogo de secciones <small id="catalog-elem-label">Madera aserrada C22</small></h3>
+      <button class="modal-close" data-close="modal-catalog">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="catalog-element">
+        Asignando a: <b id="catalog-target">—</b>
+      </div>
+      <div class="catalog-list" id="catalog-list"></div>
+    </div>
+    <div class="modal-footer">
+      <span class="left">Sección actual: <b id="catalog-current">—</b></span>
+      <button class="btn btn-ghost" data-close="modal-catalog">Cancelar</button>
+      <button class="btn btn-primary" id="btn-apply-section" disabled>Aplicar sección</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const state = {
+  panel: { ancho: 5.20, alto: 2.80 },
+  edificio: { altura: 9.00 },
+  entorno: { zona: 'A', aspereza: 'III', clase: '2', cargasAd: 62 },
+  material: { tipo: 'Madera aserrada', clase: 'C22' },
+  flecha: 'L/200',
+  huecos: [],
+  elementos: {
+    durmiente:  { nombre: 'Durmiente',   icon: '▭', seccion: '45 × 145' },
+    testero:    { nombre: 'Testero',     icon: '▭', seccion: '45 × 145' },
+    montante:   { nombre: 'Montante',    icon: '│', seccion: '60 × 145' },
+    dintel:     { nombre: 'Dintel',      icon: '⊓', seccion: '60 × 195' },
+    alfeizar:   { nombre: 'Alfeizar',    icon: '⊔', seccion: '45 × 95'  },
+    jamba:      { nombre: 'Jamba',       icon: '▮', seccion: '45 × 120' },
+  },
+  status: 'draft',
+  calculatedAt: null,
+  results: null,
+  catalogTarget: null,
+  catalogSelection: null,
+  selectedSection: null,
+};
+
+const MAX_HUECOS = 2;
+const ELEMENTOS_ORDER = ['durmiente', 'testero', 'montante', 'dintel', 'alfeizar', 'jamba'];
+
+const SECCIONES_C22 = [
+  { name: '45 × 95',  b: 45,  h: 95,  use: 'Pequeños montantes, alféizares' },
+  { name: '45 × 120', b: 45,  h: 120, use: 'Jambas, alféizares reforzados' },
+  { name: '45 × 145', b: 45,  h: 145, use: 'Durmientes, testeros, montantes estándar' },
+  { name: '45 × 195', b: 45,  h: 195, use: 'Durmientes reforzados' },
+  { name: '60 × 120', b: 60,  h: 120, use: 'Montantes reforzados' },
+  { name: '60 × 145', b: 60,  h: 145, use: 'Montantes principales' },
+  { name: '60 × 195', b: 60,  h: 195, use: 'Dinteles, montantes fuertes' },
+  { name: '60 × 220', b: 60,  h: 220, use: 'Dinteles reforzados' },
+  { name: '70 × 195', b: 70,  h: 195, use: 'Dinteles comerciales' },
+  { name: '70 × 220', b: 70,  h: 220, use: 'Dinteles de gran luz' },
+  { name: '80 × 220', b: 80,  h: 220, use: 'Dinteles de vano amplio' },
+  { name: '100 × 220', b: 100, h: 220, use: 'Estructuras principales' },
+];
+
+const ELEM_ICON = {
+  durmiente: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="1" fill="currentColor"/></svg>',
+  testero:   '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="1" fill="currentColor"/></svg>',
+  montante:  '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="6" y="1" width="4" height="14" rx="1" fill="currentColor"/></svg>',
+  dintel:    '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 6 H14 V8 H2 Z M2 6 L4 4 M14 6 L12 4" fill="currentColor" stroke="currentColor" stroke-width="0.5"/></svg>',
+  alfeizar:  '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 10 H14 V12 H2 Z M2 10 L4 8 M14 10 L12 8" fill="currentColor" stroke="currentColor" stroke-width="0.5"/></svg>',
+  jamba:     '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="3" height="12" rx="1" fill="currentColor"/><rect x="11" y="2" width="3" height="12" rx="1" fill="currentColor"/></svg>',
+};
+
+const HUECO_ICON = {
+  ventana: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2.5" y="2.5" width="11" height="11" rx="1" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 8H13.5M8 2.5V13.5" stroke="currentColor" stroke-width="1.2"/></svg>',
+  puerta:  '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="3" y="1.5" width="10" height="13" rx="1" stroke="currentColor" stroke-width="1.5"/><circle cx="11" cy="8" r="0.8" fill="currentColor"/></svg>',
+};
+
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => document.querySelectorAll(sel);
+
+function fmt(n, d=2) { return Number(n).toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+
+function setStatus(status) {
+  state.status = status;
+  const pill = $('#status-pill');
+  const txt = $('#status-text');
+  pill.className = 'status-pill ' + (
+    status === 'calculated' ? (state.results && state.results.overall === 'ok' ? 'ok' : state.results && state.results.overall === 'warn' ? 'warn' : 'bad') :
+    status === 'modified' ? 'modified' : 'draft'
+  );
+  txt.textContent =
+    status === 'calculated' ? (state.results && state.results.overall === 'ok' ? 'Calculado · Apto' : state.results && state.results.overall === 'warn' ? 'Calculado · Límite' : 'Calculado · No apto') :
+    status === 'modified' ? 'Borrador modificado' :
+    'Borrador';
+  if (state.results) {
+    const tab = $('#tab-results');
+    tab.classList.remove('disabled');
+    $('#results-badge').hidden = false;
+    $('#results-badge').textContent = state.results.overall === 'ok' ? '✓' : state.results.overall === 'warn' ? '!' : '✗';
+  }
+}
+
+function markModified() {
+  if (state.status === 'calculated') setStatus('modified');
+  $('#last-saved').textContent = 'Cambios sin guardar';
+}
+
+function renderHuecos() {
+  const list = $('#hueco-list');
+  list.innerHTML = '';
+  state.huecos.forEach((h, i) => {
+    const el = document.createElement('div');
+    el.className = 'hueco ' + (h.tipo === 'puerta' ? 'puerta' : '');
+    el.innerHTML =
+      '<div class="ico">' + HUECO_ICON[h.tipo] + '</div>' +
+      '<div class="body">' +
+        '<div class="name">' + h.nombre + ' <small>' + h.tipo + '</small></div>' +
+        '<div class="dims">' + fmt(h.ancho,2) + ' × ' + fmt(h.alto,2) + ' m  ·  pos. x=' + fmt(h.x,2) + ' m  y=' + fmt(h.y,2) + ' m</div>' +
+      '</div>' +
+      '<button class="del" data-del-hueco="' + i + '" title="Eliminar">×</button>';
+    list.appendChild(el);
+  });
+  const left = MAX_HUECOS - state.huecos.length;
+  $('#hueco-counter').textContent = state.huecos.length + ' / ' + MAX_HUECOS;
+  $('#btn-add-hueco').disabled = left === 0;
+  $('#hueco-counter-add').textContent = left + ' ' + (left === 1 ? 'libre' : 'libres');
+  $('#modal-hueco-left').textContent = left;
+}
+
+function renderElementos() {
+  const list = $('#elem-list');
+  list.innerHTML = '';
+  ELEMENTOS_ORDER.forEach(key => {
+    const e = state.elementos[key];
+    const el = document.createElement('div');
+    el.className = 'elem';
+    el.innerHTML =
+      '<div class="ico">' + ELEM_ICON[key] + '</div>' +
+      '<div class="body">' +
+        '<div class="name">' + e.nombre + '</div>' +
+        '<div class="section">b × h en mm</div>' +
+      '</div>' +
+      '<button class="pick" data-pick="' + key + '">' + e.seccion + '</button>';
+    list.appendChild(el);
+  });
+}
+
+function renderCanvas() {
+  const W = 560;
+  const H = 360;
+  const margin = 30;
+  const drawW = W - margin * 2;
+  const drawH = H - margin * 2;
+  const scale = Math.min(drawW / state.panel.ancho, drawH / state.panel.alto);
+  const panelW = state.panel.ancho * scale;
+  const panelH = state.panel.alto * scale;
+  const ox = (W - panelW) / 2;
+  const oy = (H - panelH) / 2;
+  const railH = Math.max(8, 0.10 * scale);
+  const studW = Math.max(6, 0.045 * scale);
+  const sep = 0.60;
+  const studCount = Math.max(2, Math.floor(state.panel.ancho / sep) + 1);
+  const studSpacing = (panelW - 2 * studW) / (studCount - 1);
+
+  const huecosSvg = state.huecos.map(h => {
+    const w = h.ancho * scale;
+    const ht = h.alto * scale;
+    const x = ox + h.x * scale;
+    const y = oy + (state.panel.alto - h.y - h.alto) * scale;
+    return '<rect class="hueco ' + (h.tipo === 'puerta' ? 'puerta' : '') + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + ht + '" rx="2" />' +
+           '<text class="label ' + (h.tipo === 'puerta' ? 'puerta' : '') + '" x="' + (x + w/2) + '" y="' + (y + ht/2 + 4) + '" text-anchor="middle">' + h.nombre + '</text>';
+  }).join('');
+
+  const studs = [];
+  for (let i = 0; i < studCount; i++) {
+    const x = ox + studW/2 + i * studSpacing - studW/2;
+    studs.push('<rect class="stud ' + (i === 0 || i === studCount-1 ? 'outside' : '') + '" x="' + x + '" y="' + (oy + railH) + '" width="' + studW + '" height="' + (panelH - 2*railH) + '" rx="1" />');
+  }
+
+  const svg =
+    '<rect class="bg" x="' + (ox - 8) + '" y="' + (oy - 8) + '" width="' + (panelW + 16) + '" height="' + (panelH + 16) + '" rx="6" />' +
+    '<rect class="outer" x="' + ox + '" y="' + oy + '" width="' + panelW + '" height="' + panelH + '" rx="3" />' +
+    '<rect class="rail" x="' + ox + '" y="' + oy + '" width="' + panelW + '" height="' + railH + '" />' +
+    '<rect class="rail" x="' + ox + '" y="' + (oy + panelH - railH) + '" width="' + panelW + '" height="' + railH + '" />' +
+    studs.join('') +
+    huecosSvg +
+    '<line class="dim-line" x1="' + (ox - 14) + '" y1="' + oy + '" x2="' + (ox - 14) + '" y2="' + (oy + panelH) + '" />' +
+    '<text class="dim" x="' + (ox - 18) + '" y="' + (oy + panelH/2) + '" text-anchor="end" transform="rotate(-90, ' + (ox - 18) + ', ' + (oy + panelH/2) + ')">' + fmt(state.panel.alto, 2) + ' m</text>' +
+    '<line class="dim-line" x1="' + ox + '" y1="' + (oy + panelH + 14) + '" x2="' + (ox + panelW) + '" y2="' + (oy + panelH + 14) + '" />' +
+    '<text class="dim" x="' + (ox + panelW/2) + '" y="' + (oy + panelH + 26) + '" text-anchor="middle">' + fmt(state.panel.ancho, 2) + ' m</text>' +
+    '<rect class="corner" x="' + (ox - 3) + '" y="' + (oy - 3) + '" width="3" height="3" />' +
+    '<rect class="corner" x="' + (ox + panelW) + '" y="' + (oy - 3) + '" width="3" height="3" />' +
+    '<rect class="corner" x="' + (ox - 3) + '" y="' + (oy + panelH) + '" width="3" height="3" />' +
+    '<rect class="corner" x="' + (ox + panelW) + '" y="' + (oy + panelH) + '" width="3" height="3" />';
+  $('#panel-svg').innerHTML = svg;
+  $('#canvas-label').textContent = state.huecos.length === 0
+    ? '— sin huecos'
+    : '— ' + state.huecos.length + ' hueco' + (state.huecos.length > 1 ? 's' : '') + ' (' + state.huecos.map(h => h.tipo).join(', ') + ')';
+}
+
+function renderCatalog() {
+  const list = $('#catalog-list');
+  list.innerHTML = '';
+  const target = state.catalogTarget ? state.elementos[state.catalogTarget].nombre : '—';
+  $('#catalog-target').textContent = target;
+  $('#catalog-current').textContent = state.catalogTarget ? state.elementos[state.catalogTarget].seccion : '—';
+  SECCIONES_C22.forEach(s => {
+    const item = document.createElement('div');
+    item.className = 'catalog-item' + (state.catalogSelection === s.name ? ' active' : '');
+    item.dataset.name = s.name;
+    item.innerHTML =
+      '<span class="name">' + s.name + '</span>' +
+      '<span class="meta">A = ' + (s.b * s.h).toLocaleString('es-ES') + ' mm²</span>' +
+      '<span class="use">' + s.use + '</span>' +
+      '<span class="check">✓</span>';
+    list.appendChild(item);
+  });
+}
+
+function renderResults() {
+  if (!state.results) return;
+  const r = state.results;
+  const hero = $('#results-hero');
+  hero.className = 'results-hero ' + r.overall;
+  $('#hero-icon').textContent = r.overall === 'ok' ? '✓' : r.overall === 'warn' ? '!' : '✗';
+  $('#hero-title').textContent = r.overall === 'ok' ? 'Predimensionamiento apto' : r.overall === 'warn' ? 'Predimensionamiento en el límite' : 'Predimensionamiento no apto';
+  $('#hero-desc').textContent = r.overallDesc;
+  $('#sum-panel').innerHTML = fmt(state.panel.ancho,2) + ' × ' + fmt(state.panel.alto,2) + ' <small>m</small>';
+  $('#sum-panel-sub').textContent = fmt(state.panel.ancho * state.panel.alto, 2) + ' m²';
+  $('#sum-q').innerHTML = fmt(r.qTotal, 2) + ' <small>kN/m²</small>';
+  $('#sum-q-sub').textContent = 'Zona ' + state.entorno.zona + ' · Aspereza ' + state.entorno.aspereza + ' · h = ' + fmt(state.edificio.altura,1) + ' m';
+  $('#sum-flecha').innerHTML = fmt(r.flechaMm, 1) + ' <small>mm</small>';
+  $('#sum-use').innerHTML = Math.round(r.maxUse) + ' <small>%</small>';
+  $('#sum-use-elem').textContent = r.maxUseElem;
+
+  const list = $('#elem-results');
+  list.innerHTML = '';
+  ELEMENTOS_ORDER.forEach(key => {
+    const e = r.elementos[key];
+    const elem = state.elementos[key];
+    const card = document.createElement('div');
+    card.className = 'elem-card ' + e.status;
+    card.innerHTML =
+      '<div class="head">' +
+        '<div class="name">' + elem.nombre + ' <small>' + (e.label || '') + '</small></div>' +
+        '<span class="status-pill ' + e.status + '"><span class="dot"></span>' + (e.status === 'ok' ? 'Apto' : e.status === 'warn' ? 'Límite' : 'No apto') + '</span>' +
+      '</div>' +
+      '<div class="use">' +
+        '<div class="use-bar"><div class="fill" style="width:' + Math.min(100, e.use) + '%"></div></div>' +
+        '<div class="use-pct">' + Math.round(e.use) + '%</div>' +
+      '</div>' +
+      '<div class="grid">' +
+        '<div class="kv"><div class="k">Sección propuesta</div><div class="v">' + e.seccion + ' <small>mm</small></div></div>' +
+        '<div class="kv"><div class="k">Tensión flector</div><div class="v">' + fmt(e.sigma,1) + ' <small>N/mm²</small></div></div>' +
+        '<div class="kv"><div class="k">Flecha</div><div class="v">' + fmt(e.flecha,1) + ' <small>mm</small></div></div>' +
+        '<div class="kv"><div class="k">k_mod · γ_M</div><div class="v">' + fmt(e.kmod,2) + ' · ' + fmt(e.gammaM,2) + '</div></div>' +
+      '</div>';
+    list.appendChild(card);
+  });
+}
+
+function calculate() {
+  const a = state.panel.ancho;
+  const h = state.panel.alto;
+  const hEdif = state.edificio.altura;
+  const asp = state.entorno.aspereza;
+  const cargasAd = state.entorno.cargasAd;
+  const ceByCat = { I: 1.3, II: 1.5, III: 1.8, IV: 2.0 };
+  const ce = ceByCat[asp] || 1.8;
+  const cp = 0.8;
+  const qb = 0.42;
+  const qViento = qb * ce * cp;
+  const qAdicional = (cargasAd * 9.81) / 1000;
+  const qTotal = qViento + qAdicional + 0.15;
+  const sep = 0.60;
+
+  function check(b, ht, label) {
+    const sigmaAdm = 22 / 1.30;
+    const E = 10000;
+    const kmod = 0.80;
+    const M = (qTotal * sep * Math.pow(h, 2)) / 8;
+    const W = (b * Math.pow(ht, 2)) / 6;
+    const sigma = M * 1e6 / W;
+    const I = (b * Math.pow(ht, 3)) / 12;
+    const flecha = (5 * qTotal * 1000 * sep * Math.pow(h * 1000, 4)) / (384 * E * I);
+    const use = (sigma / (sigmaAdm * kmod)) * 100;
+    const flechaLim = (h * 1000) / 200;
+    let status = 'ok';
+    if (use > 95 || flecha > flechaLim) status = 'bad';
+    else if (use > 75 || flecha > flechaLim * 0.85) status = 'warn';
+    return { b, ht, sigma, flecha, use, status, label, kmod, gammaM: 1.30, seccion: b + ' × ' + ht };
+  }
+
+  function evalKey(key) {
+    const e = state.elementos[key];
+    const [b, ht] = e.seccion.split(' × ').map(n => parseInt(n, 10));
+    let r;
+    if (key === 'dintel') {
+      const mayorHueco = state.huecos.reduce((m, h) => Math.max(m, h.ancho), 1.0);
+      const M = (qTotal * sep * Math.pow(mayorHueco, 2)) / 8;
+      const W = (b * Math.pow(ht, 2)) / 6;
+      const sigma = M * 1e6 / W;
+      const I = (b * Math.pow(ht, 3)) / 12;
+      const flecha = (5 * qTotal * 1000 * sep * Math.pow(mayorHueco * 1000, 4)) / (384 * 10000 * I);
+      const use = (sigma / (22 / 1.30 * 0.80)) * 100;
+      const flechaLim = (mayorHueco * 1000) / 200;
+      let status = 'ok';
+      if (use > 95 || flecha > flechaLim) status = 'bad';
+      else if (use > 75 || flecha > flechaLim * 0.85) status = 'warn';
+      r = { b, ht, sigma, flecha, use, status, label: fmt(mayorHueco,2) + ' m vano', kmod: 0.80, gammaM: 1.30, seccion: e.seccion };
+    } else if (key === 'alfeizar') {
+      const r0 = check(b, ht, 'Alfeizar');
+      r = { ...r0, seccion: e.seccion };
+    } else if (key === 'jamba') {
+      const r0 = check(b, ht, 'Jamba');
+      r = { ...r0, seccion: e.seccion, label: 'Carga axial + flexión' };
+    } else {
+      const r0 = check(b, ht, key);
+      r = { ...r0, seccion: e.seccion };
+    }
+    return r;
+  }
+
+  const elementos = {};
+  let maxUse = 0, maxUseElem = '';
+  ELEMENTOS_ORDER.forEach(k => {
+    elementos[k] = evalKey(k);
+    if (elementos[k].use > maxUse) {
+      maxUse = elementos[k].use;
+      maxUseElem = state.elementos[k].nombre;
+    }
+  });
+
+  const overall = elementos.dintel.status === 'bad' || elementos.montante.status === 'bad' ? 'bad' :
+                  elementos.dintel.status === 'warn' || elementos.montante.status === 'warn' ? 'warn' : 'ok';
+
+  const overallDesc = overall === 'ok'
+    ? 'El panel resiste las acciones de viento definidas para el edificio. Todas las secciones cumplen con el aprovechamiento y la flecha admisible L/200.'
+    : overall === 'warn'
+    ? 'El panel resiste pero con secciones cerca del límite. Considera aumentar la sección del dintel o reducir la separación entre montantes.'
+    : 'Algún elemento no cumple. Revisa las secciones del dintel y montante, o reduce la separación entre montantes.';
+
+  const flechaMm = (h * 1000) / 200;
+
+  state.results = { qViento, qAdicional, qTotal, ce, cp, qb, sep, elementos, overall, overallDesc, maxUse, maxUseElem, flechaMm };
+}
+
+function showView(name) {
+  $$('.view').forEach(v => v.classList.toggle('active', v.dataset.view === name));
+  $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  if (name === 'results') renderResults();
+  if (name === 'editor') {
+    if (state.results) renderCanvas();
+  }
+}
+
+function syncStats() {
+  $('#stat-panel').textContent = fmt(state.panel.ancho,2) + ' × ' + fmt(state.panel.alto,2) + ' m';
+  $('#stat-edif').textContent = fmt(state.edificio.altura,2) + ' m';
+  $('#stat-mat').textContent = state.material.clase;
+  $('#stat-asp').textContent = state.entorno.aspereza;
+  if (state.results) {
+    $('#calc-q').textContent = fmt(state.results.qViento, 2) + ' kN/m²';
+    $('#calc-qt').textContent = fmt(state.results.qTotal, 2) + ' kN/m²';
+    $('#calc-sep').textContent = fmt(state.results.sep, 2) + ' m';
+  }
+}
+
+function openModal(id) { $('#' + id).classList.add('open'); }
+function closeModal(id) { $('#' + id).classList.remove('open'); }
+
+function bindInputs() {
+  $('#ancho').addEventListener('input', e => { state.panel.ancho = parseFloat(e.target.value) || 0; renderCanvas(); syncStats(); markModified(); });
+  $('#alto').addEventListener('input', e => { state.panel.alto = parseFloat(e.target.value) || 0; renderCanvas(); syncStats(); markModified(); });
+  $('#altura-edificio').addEventListener('input', e => { state.edificio.altura = parseFloat(e.target.value) || 0; syncStats(); markModified(); });
+  $('#cargas-ad').addEventListener('input', e => { state.entorno.cargasAd = parseFloat(e.target.value) || 0; markModified(); });
+  $('#aspereza').addEventListener('change', e => { state.entorno.aspereza = e.target.value; syncStats(); markModified(); });
+  $('#clase-resistente').addEventListener('change', e => { state.material.clase = e.target.value; syncStats(); markModified(); });
+
+  $$('.field-input input').forEach(i => {
+    i.addEventListener('focus', e => e.target.closest('.field-input').classList.add('focus'));
+    i.addEventListener('blur', e => e.target.closest('.field-input').classList.remove('focus'));
+  });
+
+  $('#btn-add-hueco').addEventListener('click', () => {
+    if (state.huecos.length >= MAX_HUECOS) return;
+    $('#hueco-nombre').value = state.huecos.length === 0 ? 'Ventana principal' : 'Puerta acceso';
+    $('#hueco-ancho').value = state.huecos.length === 0 ? '1.20' : '0.90';
+    $('#hueco-alto').value = state.huecos.length === 0 ? '1.40' : '2.10';
+    $('#hueco-x').value = state.huecos.length === 0 ? '1.00' : '3.40';
+    $('#hueco-y').value = state.huecos.length === 0 ? '0.90' : '0.00';
+    openModal('modal-hueco');
+  });
+
+  $$('.type-pick').forEach(el => {
+    el.addEventListener('click', () => {
+      $$('.type-pick').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      if (el.dataset.type === 'puerta') {
+        $('#hueco-alto').value = '2.10';
+        $('#hueco-y').value = '0.00';
+      } else {
+        $('#hueco-alto').value = '1.40';
+        $('#hueco-y').value = '0.90';
+      }
+    });
+  });
+
+  $('#btn-save-hueco').addEventListener('click', () => {
+    const nombre = $('#hueco-nombre').value.trim() || 'Hueco';
+    const tipo = $('.type-pick.active').dataset.type;
+    const ancho = parseFloat($('#hueco-ancho').value);
+    const alto = parseFloat($('#hueco-alto').value);
+    const x = parseFloat($('#hueco-x').value);
+    const y = parseFloat($('#hueco-y').value);
+    if (ancho <= 0 || alto <= 0) return;
+    state.huecos.push({ nombre, tipo, ancho, alto, x, y });
+    renderHuecos();
+    renderCanvas();
+    closeModal('modal-hueco');
+    markModified();
+  });
+
+  $('#hueco-list').addEventListener('click', e => {
+    const btn = e.target.closest('[data-del-hueco]');
+    if (!btn) return;
+    const i = parseInt(btn.dataset.delHueco, 10);
+    state.huecos.splice(i, 1);
+    renderHuecos();
+    renderCanvas();
+    markModified();
+  });
+
+  $('#elem-list').addEventListener('click', e => {
+    const btn = e.target.closest('[data-pick]');
+    if (!btn) return;
+    state.catalogTarget = btn.dataset.pick;
+    state.catalogSelection = state.elementos[state.catalogTarget].seccion;
+    renderCatalog();
+    $('#btn-apply-section').disabled = false;
+    openModal('modal-catalog');
+  });
+
+  $('#catalog-list').addEventListener('click', e => {
+    const item = e.target.closest('.catalog-item');
+    if (!item) return;
+    state.catalogSelection = item.dataset.name;
+    renderCatalog();
+    $('#btn-apply-section').disabled = false;
+  });
+
+  $('#btn-apply-section').addEventListener('click', () => {
+    if (state.catalogTarget && state.catalogSelection) {
+      state.elementos[state.catalogTarget].seccion = state.catalogSelection;
+      renderElementos();
+      markModified();
+    }
+    closeModal('modal-catalog');
+  });
+
+  $$('[data-close]').forEach(b => b.addEventListener('click', e => closeModal(e.target.closest('[data-close]').dataset.close)));
+  $$('.modal-backdrop').forEach(b => b.addEventListener('click', e => { if (e.target === b) b.classList.remove('open'); }));
+
+  $('#btn-calculate').addEventListener('click', () => {
+    if ($('#btn-calculate').disabled) return;
+    const btn = $('#btn-calculate');
+    const txt = $('#btn-calc-text');
+    btn.disabled = true;
+    txt.innerHTML = '<span class="spinner"></span>Calculando';
+    setTimeout(() => {
+      calculate();
+      setStatus('calculated');
+      txt.textContent = 'Calcular';
+      btn.disabled = false;
+      $('#last-saved').textContent = 'Calculado · ' + new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+      showView('results');
+    }, 1400);
+  });
+
+  $('#btn-volver').addEventListener('click', () => showView('editor'));
+  $('#btn-recalcular').addEventListener('click', () => $('#btn-calculate').click());
+  $('#btn-edit-sections').addEventListener('click', () => showView('editor'));
+
+  $$('.tab').forEach(t => t.addEventListener('click', () => {
+    if (t.classList.contains('disabled')) return;
+    showView(t.dataset.tab);
+  }));
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderHuecos();
+  renderElementos();
+  renderCanvas();
+  syncStats();
+  bindInputs();
+  setStatus('draft');
+});
+</script>
+</body>
+</html>

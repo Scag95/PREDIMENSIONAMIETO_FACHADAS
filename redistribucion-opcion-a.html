@@ -1,0 +1,1313 @@
+
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Opción A · Alta fidelidad · Predimensionador de Fachadas LignumTech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #fcfcf9;
+    --surface:   #ffffff;
+    --surface-2: #f5f5f0;
+    --ink:       #1c261e;
+    --ink-soft:  #5e6660;
+    --muted:     #8a948d;
+    --border:    rgba(36, 64, 40, 0.10);
+    --border-2:  rgba(36, 64, 40, 0.18);
+    --green:     #244028;
+    --green-mid: #345b3e;
+    --green-soft: rgba(36, 64, 40, 0.06);
+    --wood:      #df9c2c;
+    --wood-dark: #b07920;
+    --wood-soft: rgba(223, 156, 44, 0.12);
+    --ok:        #15803d;
+    --ok-soft:   rgba(21, 128, 61, 0.10);
+    --warn:      #b45309;
+    --warn-soft: rgba(180, 83, 9, 0.10);
+    --bad:       #be123c;
+    --bad-soft:  rgba(190, 18, 60, 0.10);
+    --shadow-sm: 0 1px 2px rgba(28, 38, 30, 0.04);
+    --shadow-md: 0 4px 16px rgba(28, 38, 30, 0.06);
+    --radius-sm: 6px;
+    --radius:    10px;
+    --radius-lg: 14px;
+    --radius-xl: 18px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  .page { max-width: 1400px; margin: 0 auto; padding: 28px 32px 80px; }
+
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  .eyebrow { font-size: 11px; letter-spacing: 1.4px; font-weight: 600; text-transform: uppercase; color: var(--wood-dark); margin-bottom: 8px; }
+  h1.h-page { font-size: 26px; font-weight: 600; color: var(--green); letter-spacing: -0.5px; }
+  h2.h-section { font-size: 22px; font-weight: 600; color: var(--green); letter-spacing: -0.4px; margin-bottom: 6px; }
+  h3.h-sub { font-size: 14px; font-weight: 600; color: var(--ink); }
+  p.lede { color: var(--ink-soft); font-size: 14px; max-width: 760px; }
+
+  header.doc-head { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand-mark { width: 44px; height: 44px; border-radius: 10px; background: var(--green); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 16px; letter-spacing: 0.5px; box-shadow: 0 2px 6px rgba(36, 64, 40, 0.18); }
+  .brand-mark span { color: var(--wood); }
+  .brand-text h1 { font-size: 17px; font-weight: 600; color: var(--green); letter-spacing: -0.3px; line-height: 1.1; }
+  .brand-text p { font-size: 12px; color: var(--ink-soft); }
+  .doc-meta { display: flex; gap: 8px; align-items: center; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 500; background: var(--surface-2); color: var(--ink-soft); border: 1px solid var(--border); }
+  .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--wood); }
+  .pill.green { background: var(--ok-soft); color: var(--ok); border-color: rgba(21, 128, 61, 0.22); }
+  .pill.green .dot { background: var(--ok); }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); border-color: rgba(180, 83, 9, 0.22); }
+  .pill.warn .dot { background: var(--warn); }
+
+  .titles { margin-bottom: 18px; }
+  .titles h1.h-page { margin-bottom: 6px; }
+  .titles .lede { margin-top: 4px; }
+
+  .switcher { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); margin-bottom: 18px; box-shadow: var(--shadow-sm); }
+  .switcher-group { display: flex; align-items: center; gap: 10px; }
+  .switcher-label { font-size: 11px; letter-spacing: 1.2px; font-weight: 600; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+  .tabs { display: flex; gap: 4px; padding: 4px; background: var(--surface-2); border-radius: var(--radius); border: 1px solid var(--border); }
+  .tab { padding: 8px 14px; font-size: 13px; font-weight: 500; color: var(--ink-soft); border-radius: 7px; cursor: pointer; transition: all 0.15s ease; display: flex; align-items: center; gap: 6px; user-select: none; }
+  .tab:hover { color: var(--ink); }
+  .tab.active { background: var(--surface); color: var(--green); font-weight: 600; box-shadow: var(--shadow-sm); border: 1px solid var(--border-2); }
+  .tab .tab-num { font-size: 10px; font-weight: 700; color: var(--muted); background: var(--surface); border: 1px solid var(--border-2); padding: 1px 6px; border-radius: 4px; }
+  .tab.active .tab-num { color: var(--wood-dark); background: var(--wood-soft); border-color: rgba(223, 156, 44, 0.3); }
+  .chips { display: flex; gap: 6px; }
+  .chip { font-size: 12px; padding: 6px 12px; border-radius: 999px; background: var(--surface-2); color: var(--ink-soft); border: 1px solid var(--border); cursor: pointer; user-select: none; }
+  .chip:hover { color: var(--ink); }
+
+  .artifact { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); overflow: hidden; box-shadow: var(--shadow-md); margin-bottom: 36px; }
+  .art-chrome { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+  .art-chrome-left { display: flex; align-items: center; gap: 14px; }
+  .art-logo { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--green); }
+  .art-logo-mark { width: 24px; height: 24px; border-radius: 6px; background: var(--green); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+  .art-logo-mark span { color: var(--wood); }
+  .art-chrome-right { display: flex; align-items: center; gap: 8px; }
+  .state-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; font-size: 11px; font-weight: 600; border-radius: 999px; letter-spacing: 0.3px; }
+  .state-pill .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .state-pill.draft { background: var(--surface-2); color: var(--ink-soft); border: 1px solid var(--border-2); }
+  .state-pill.draft .dot { background: var(--muted); }
+  .state-pill.calculated { background: var(--green-soft); color: var(--green); border: 1px solid rgba(36, 64, 40, 0.18); }
+  .state-pill.calculated .dot { background: var(--green); }
+  .state-pill.ok { background: var(--ok-soft); color: var(--ok); border: 1px solid rgba(21, 128, 61, 0.22); }
+  .state-pill.ok .dot { background: var(--ok); }
+  .state-pill.warn { background: var(--warn-soft); color: var(--warn); border: 1px solid rgba(180, 83, 9, 0.22); }
+  .state-pill.warn .dot { background: var(--warn); }
+
+  .art-body { display: grid; grid-template-columns: 300px 1fr 320px; min-height: 600px; }
+  .art-col { padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+  .art-col.l { border-right: 1px solid var(--border); background: var(--surface); }
+  .art-col.c { background: var(--bg); padding: 20px 24px; }
+  .art-col.r { border-left: 1px solid var(--border); background: var(--surface); }
+  .col-title { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--green); }
+  .col-title .hint { font-size: 10px; color: var(--muted); font-weight: 500; letter-spacing: 0.4px; text-transform: none; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .field-label { font-size: 12px; font-weight: 500; color: var(--ink-soft); display: flex; align-items: center; justify-content: space-between; }
+  .field-label .help { font-size: 10px; color: var(--muted); font-weight: 400; }
+  .field-input { display: flex; align-items: center; background: var(--surface); border: 1px solid var(--border-2); border-radius: var(--radius); padding: 0 10px; height: 38px; transition: all 0.15s ease; }
+  .field-input:hover { border-color: var(--green-mid); }
+  .field-input.focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+  .field-input input, .field-input select { flex: 1; background: transparent; border: none; outline: none; font: inherit; color: var(--ink); font-size: 14px; font-weight: 500; }
+  .field-input .unit { font-size: 12px; color: var(--muted); font-weight: 500; margin-left: 6px; }
+  .field-input .stepper { display: flex; align-items: center; gap: 4px; }
+  .stepper-btn { width: 22px; height: 22px; border: 1px solid var(--border-2); border-radius: 4px; background: var(--surface); color: var(--ink-soft); cursor: pointer; font-size: 14px; line-height: 1; display: flex; align-items: center; justify-content: center; }
+  .stepper-btn:hover { background: var(--surface-2); color: var(--ink); }
+  .select { display: flex; align-items: center; justify-content: space-between; }
+  .select::after { content: "▾"; color: var(--muted); font-size: 11px; }
+
+  .field-group { display: flex; flex-direction: column; gap: 10px; }
+  .field-group-title { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--green); padding-bottom: 4px; border-bottom: 1px solid var(--border); }
+
+  .hueco-list { display: flex; flex-direction: column; gap: 6px; }
+  .hueco { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); font-size: 12px; }
+  .hueco .ico { width: 22px; height: 22px; border-radius: 5px; background: var(--green-soft); color: var(--green); display: flex; align-items: center; justify-content: center; }
+  .hueco .name { flex: 1; font-weight: 500; color: var(--ink); }
+  .hueco .name small { color: var(--ink-soft); font-weight: 400; margin-left: 4px; }
+  .hueco .del { color: var(--muted); cursor: pointer; }
+  .hueco .del:hover { color: var(--bad); }
+  .hueco-add { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px; background: transparent; border: 1.5px dashed var(--border-2); border-radius: var(--radius); color: var(--ink-soft); font-size: 12px; font-weight: 500; cursor: pointer; }
+  .hueco-add:hover { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+  .hueco-add::before { content: "+"; font-size: 16px; font-weight: 400; line-height: 0.8; }
+
+  .adv { background: var(--surface-2); border: 1px dashed var(--border-2); border-radius: var(--radius); padding: 10px 12px; font-size: 12px; color: var(--ink-soft); display: flex; align-items: center; justify-content: space-between; gap: 6px; cursor: pointer; transition: all 0.15s ease; }
+  .adv:hover { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+  .adv .left { display: flex; align-items: center; gap: 6px; }
+  .adv::before { content: "▸"; color: var(--green); font-weight: 700; }
+
+  .btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; border-radius: var(--radius); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease; }
+  .btn-primary { background: var(--wood); color: #fff; box-shadow: 0 1px 3px rgba(223, 156, 44, 0.3); }
+  .btn-primary:hover { background: var(--wood-dark); }
+  .btn-secondary { background: var(--surface); color: var(--green); border: 1px solid var(--border-2); }
+  .btn-secondary:hover { background: var(--green-soft); }
+  .btn-ghost { background: transparent; color: var(--ink-soft); }
+  .btn-ghost:hover { color: var(--ink); }
+
+  .canvas-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .canvas-title { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: var(--ink); }
+  .canvas-title small { color: var(--ink-soft); font-weight: 400; font-size: 12px; }
+  .canvas-actions { display: flex; align-items: center; gap: 4px; background: var(--surface); border: 1px solid var(--border-2); border-radius: var(--radius); padding: 3px; }
+  .canvas-actions button { padding: 5px 10px; font-size: 11px; font-weight: 500; background: transparent; border: none; color: var(--ink-soft); cursor: pointer; border-radius: 6px; font-family: inherit; }
+  .canvas-actions button.active { background: var(--green); color: #fff; }
+  .canvas-actions .sep { width: 1px; height: 16px; background: var(--border); margin: 0 2px; }
+  .icon-btn { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; background: var(--surface); border: 1px solid var(--border-2); border-radius: var(--radius); color: var(--ink-soft); cursor: pointer; }
+  .icon-btn:hover { color: var(--ink); }
+
+  .canvas-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+  .canvas-svg { width: 100%; height: 100%; display: block; min-height: 460px; }
+
+  .canvas-hint { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); font-size: 11px; color: var(--ink-soft); }
+  .canvas-hint .shortcuts { display: flex; gap: 12px; }
+  .kbd { display: inline-block; padding: 1px 6px; background: var(--surface-2); border: 1px solid var(--border-2); border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ink); margin: 0 2px; }
+
+  .status-card { border-radius: var(--radius-lg); padding: 18px; text-align: center; position: relative; overflow: hidden; }
+  .status-card.ok { background: var(--ok-soft); border: 1.5px solid var(--ok); }
+  .status-card.warn { background: var(--warn-soft); border: 1.5px solid var(--warn); }
+  .status-card.bad { background: var(--bad-soft); border: 1.5px solid var(--bad); }
+  .status-card.empty { background: var(--surface-2); border: 1.5px dashed var(--border-2); }
+  .status-card .badge { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; padding: 4px 10px; border-radius: 4px; margin-bottom: 8px; text-transform: uppercase; }
+  .status-card.ok .badge { background: var(--ok); color: #fff; }
+  .status-card.warn .badge { background: var(--warn); color: #fff; }
+  .status-card.bad .badge { background: var(--bad); color: #fff; }
+  .status-card.empty .badge { background: var(--surface); color: var(--ink-soft); border: 1px solid var(--border-2); }
+  .status-card .pct { font-size: 36px; font-weight: 700; line-height: 1; letter-spacing: -1px; }
+  .status-card.ok .pct { color: var(--ok); }
+  .status-card.warn .pct { color: var(--warn); }
+  .status-card.bad .pct { color: var(--bad); }
+  .status-card.empty .pct { color: var(--muted); font-size: 24px; font-weight: 500; }
+  .status-card .pct small { font-size: 16px; color: var(--ink-soft); font-weight: 500; margin-left: 2px; }
+  .status-card .label { font-size: 11px; color: var(--ink-soft); margin-top: 6px; letter-spacing: 0.3px; }
+  .status-card .verdict { font-size: 13px; font-weight: 500; margin-top: 10px; line-height: 1.4; }
+  .status-card.ok .verdict { color: var(--ok); }
+  .status-card.warn .verdict { color: var(--warn); }
+  .status-card.bad .verdict { color: var(--bad); }
+  .status-card.empty .verdict { color: var(--ink-soft); font-weight: 400; }
+
+  .gauge { margin-top: 12px; height: 6px; background: rgba(0,0,0,0.06); border-radius: 3px; overflow: hidden; position: relative; }
+  .gauge .fill { height: 100%; border-radius: 3px; transition: width 0.4s ease; }
+  .gauge .fill.ok { background: var(--ok); }
+  .gauge .fill.warn { background: var(--warn); }
+  .gauge .fill.bad { background: var(--bad); }
+  .gauge-scale { display: flex; justify-content: space-between; margin-top: 4px; font-size: 9px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+
+  .sec-card { background: var(--surface); border: 1px solid var(--border-2); border-radius: var(--radius); padding: 12px; }
+  .sec-card-title { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--green); margin-bottom: 8px; }
+  .sec-card-title .more { font-size: 10px; font-weight: 500; color: var(--wood-dark); cursor: pointer; }
+  .sec-specimen { display: flex; align-items: center; gap: 12px; }
+  .sec-visual { width: 50px; height: 70px; background: var(--wood); border-radius: 3px; position: relative; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.15); }
+  .sec-visual::before, .sec-visual::after { content: ""; position: absolute; left: 4px; right: 4px; height: 1px; background: rgba(0,0,0,0.15); }
+  .sec-visual::before { top: 30%; }
+  .sec-visual::after { top: 65%; }
+  .sec-info { flex: 1; }
+  .sec-info .main { font-size: 20px; font-weight: 700; color: var(--ink); letter-spacing: -0.5px; line-height: 1.1; }
+  .sec-info .main small { font-size: 12px; color: var(--ink-soft); font-weight: 500; margin-left: 4px; }
+  .sec-info .sub { font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
+
+  .sum-card { background: var(--surface); border: 1px solid var(--border-2); border-radius: var(--radius); padding: 12px; }
+  .sum-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; font-size: 12px; }
+  .sum-row .lbl { color: var(--ink-soft); }
+  .sum-row .val { color: var(--ink); font-weight: 600; }
+  .sum-row .val small { color: var(--ink-soft); font-weight: 400; margin-left: 2px; }
+  .sum-row + .sum-row { border-top: 1px solid var(--border); }
+
+  .actions { display: flex; gap: 6px; }
+  .actions .btn { flex: 1; padding: 9px 10px; font-size: 12px; }
+
+  .empty-result { text-align: center; padding: 30px 16px; }
+  .empty-result .ico { width: 56px; height: 56px; margin: 0 auto 12px; background: var(--surface-2); border: 1.5px dashed var(--border-2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+  .empty-result h4 { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+  .empty-result p { font-size: 12px; color: var(--ink-soft); line-height: 1.5; }
+
+  .adv-panel { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+  .adv-panel-title { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--green); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+  .adv-panel-title .close { font-size: 10px; color: var(--muted); cursor: pointer; }
+  .adv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .adv-grid .field-input { background: var(--surface); }
+
+  .checks-list { display: flex; flex-direction: column; gap: 6px; }
+  .check-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; font-size: 12px; }
+  .check-row .ico { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+  .check-row.ok .ico { background: var(--ok); }
+  .check-row.warn .ico { background: var(--warn); }
+  .check-row.bad .ico { background: var(--bad); }
+  .check-row .name { flex: 1; color: var(--ink); }
+  .check-row .ratio { font-family: 'JetBrains Mono', monospace; font-weight: 600; color: var(--ink-soft); font-size: 11px; }
+
+  .state-panel { display: none; }
+  .state-panel.active { display: contents; }
+
+  section.block { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 28px; margin-bottom: 28px; }
+  .vstrip { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-top: 18px; }
+  .vmini { border: 1.5px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+  .vmini-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+  .vmini-tag { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; padding: 3px 8px; border-radius: 4px; text-transform: uppercase; background: var(--green-soft); color: var(--green); }
+  .vmini-title { font-size: 12px; font-weight: 600; color: var(--ink); }
+  .vmini-body { padding: 14px; min-height: 280px; }
+  .vmini-foot { padding: 10px 14px; border-top: 1px solid var(--border); font-size: 11px; color: var(--ink-soft); line-height: 1.5; }
+  .vmini-foot strong { color: var(--ink); }
+
+  .rationale-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 18px; }
+  .r-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  .r-card .ico { width: 32px; height: 32px; border-radius: 7px; background: var(--green-soft); color: var(--green); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; margin-bottom: 10px; }
+  .r-card h4 { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+  .r-card p { font-size: 12px; color: var(--ink-soft); line-height: 1.55; }
+  .q-list { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+  .q-item { display: flex; gap: 12px; padding: 14px 16px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); align-items: flex-start; }
+  .q-item .n { width: 26px; height: 26px; border-radius: 50%; background: var(--wood); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+  .q-item .body { flex: 1; }
+  .q-item h5 { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+  .q-item p { font-size: 12px; color: var(--ink-soft); }
+
+  .artifact-meta { display: flex; gap: 16px; padding: 12px 20px; background: var(--surface); border-top: 1px solid var(--border); font-size: 11px; color: var(--ink-soft); }
+  .artifact-meta strong { color: var(--ink); font-weight: 600; }
+  .artifact-meta .sep { width: 1px; height: 12px; background: var(--border-2); }
+
+  @media (max-width: 1200px) {
+    .art-body { grid-template-columns: 280px 1fr 300px; }
+    .vstrip, .rationale-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 980px) {
+    .art-body { grid-template-columns: 1fr; }
+    .art-col.l, .art-col.r { border: none; border-top: 1px solid var(--border); }
+    .canvas-svg { min-height: 360px; }
+    .switcher { flex-direction: column; align-items: stretch; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="doc-head">
+    <div class="brand">
+      <div class="brand-mark">L<span>·</span>T</div>
+      <div class="brand-text">
+        <h1>Predimensionador de Fachadas</h1>
+        <p>Exploración en alta fidelidad · Opción A</p>
+      </div>
+    </div>
+    <div class="doc-meta">
+      <span class="pill"><span class="dot"></span>Hi-Fi v0.2</span>
+      <span class="pill green"><span class="dot"></span>LignumTech</span>
+    </div>
+  </header>
+
+  <div class="titles">
+    <div class="eyebrow">Exploración A · 4 estados · 3 micro-variaciones</div>
+    <h1 class="h-page">Una pantalla, tres zonas. Probada en cuatro momentos del flujo.</h1>
+    <p class="lede">Misma estructura 3-columnas (entradas → lienzo → resultado) con cuatro datos distintos. Cambia la pestaña para ver cómo se comporta la propuesta cuando el usuario acaba de llegar, cuando la fachada es típica, cuando roza el límite, y cuando abre los detalles técnicos.</p>
+  </div>
+
+  <div class="switcher">
+    <div class="switcher-group">
+      <span class="switcher-label">Estado</span>
+      <div class="tabs" id="state-tabs">
+        <div class="tab active" data-state="empty">
+          <span class="tab-num">01</span> Vacío
+        </div>
+        <div class="tab" data-state="typical">
+          <span class="tab-num">02</span> Caso típico
+        </div>
+        <div class="tab" data-state="limit">
+          <span class="tab-num">03</span> Caso límite
+        </div>
+        <div class="tab" data-state="advanced">
+          <span class="tab-num">04</span> Detalles avanzados
+        </div>
+      </div>
+    </div>
+    <div class="switcher-group">
+      <span class="switcher-label">Variación</span>
+      <div class="chips" id="variation-chips">
+        <span class="chip">A1 · Panel lateral</span>
+        <span class="chip">A2 · Cajón inferior</span>
+        <span class="chip">A3 · Inspector</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="artifact" id="artifact">
+
+    <div class="art-chrome">
+      <div class="art-chrome-left">
+        <div class="art-logo">
+          <div class="art-logo-mark">L<span>·</span>T</div>
+          <span>Predimensionador</span>
+        </div>
+        <span class="pill" style="margin-left: 4px;"><span class="dot"></span>Madrid</span>
+        <span class="pill" style="margin-left: -4px;"><span class="dot"></span>3 plantas</span>
+      </div>
+      <div class="art-chrome-right">
+        <div class="state-pill" id="art-state-pill"><span class="dot"></span> Borrador</div>
+        <button class="icon-btn" title="Deshacer">↶</button>
+        <button class="icon-btn" title="Rehacer">↷</button>
+        <button class="icon-btn" title="Exportar">⤓</button>
+      </div>
+    </div>
+
+    <div class="art-body">
+
+      <div class="state-panel active" data-state="empty">
+
+        <div class="art-col l">
+          <div class="col-title">Entrada <span class="hint">2 min</span></div>
+
+          <div class="field-group">
+            <div class="field-group-title">Panel</div>
+            <div class="field-row">
+              <div class="field">
+                <div class="field-label">Ancho</div>
+                <div class="field-input">
+                  <div class="stepper"><button class="stepper-btn">−</button><button class="stepper-btn">+</button></div>
+                  <input type="text" value="5.0" readonly>
+                  <span class="unit">m</span>
+                </div>
+              </div>
+              <div class="field">
+                <div class="field-label">Alto</div>
+                <div class="field-input">
+                  <div class="stepper"><button class="stepper-btn">−</button><button class="stepper-btn">+</button></div>
+                  <input type="text" value="3.0" readonly>
+                  <span class="unit">m</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-group-title">Huecos <span style="font-weight:500; color:var(--muted); letter-spacing:0;">· 0</span></div>
+            <div class="hueco-add">Añadir ventana o puerta</div>
+            <p style="font-size:11px; color:var(--muted); padding: 0 4px; line-height: 1.5;">Doble clic sobre el panel para colocar el primero.</p>
+          </div>
+
+          <div class="field-group">
+            <div class="field-group-title">Contexto</div>
+            <div class="field">
+              <div class="field-label">Ciudad</div>
+              <div class="field-input select">
+                <input type="text" value="Selecciona municipio…" readonly style="color: var(--muted);">
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-label">Nº de plantas del edificio</div>
+              <div class="field-input select">
+                <input type="text" value="—" readonly style="color: var(--muted);">
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px;">
+            <div class="adv"><span class="left">Ajustes avanzados</span><span style="font-size:10px; color: var(--muted);">7 secciones · CTE</span></div>
+            <button class="btn btn-primary" style="opacity: 0.5; cursor: not-allowed;" disabled>Calcular predimensionamiento</button>
+          </div>
+        </div>
+
+        <div class="art-col c">
+          <div class="canvas-toolbar">
+            <div class="canvas-title">Vista del panel <small>· arrastra para colocar huecos</small></div>
+            <div class="canvas-actions">
+              <button class="active">2D</button>
+              <button>3D</button>
+              <span class="sep"></span>
+              <button>Ajustar</button>
+              <button>↻</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <svg class="canvas-svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet">
+              <defs>
+                <pattern id="woodGrain" patternUnits="userSpaceOnUse" width="800" height="460">
+                  <rect width="800" height="460" fill="#f8f5ed"/>
+                  <line x1="0" y1="60" x2="800" y2="60" stroke="#e8dcc0" stroke-width="0.5"/>
+                  <line x1="0" y1="130" x2="800" y2="132" stroke="#e8dcc0" stroke-width="0.5"/>
+                  <line x1="0" y1="210" x2="800" y2="208" stroke="#e8dcc0" stroke-width="0.5"/>
+                  <line x1="0" y1="290" x2="800" y2="292" stroke="#e8dcc0" stroke-width="0.5"/>
+                  <line x1="0" y1="370" x2="800" y2="368" stroke="#e8dcc0" stroke-width="0.5"/>
+                </pattern>
+                <pattern id="woodPiece" patternUnits="userSpaceOnUse" width="40" height="40">
+                  <rect width="40" height="40" fill="#df9c2c"/>
+                  <line x1="0" y1="8" x2="40" y2="9" stroke="#b07920" stroke-width="0.6"/>
+                  <line x1="0" y1="20" x2="40" y2="19" stroke="#b07920" stroke-width="0.5"/>
+                  <line x1="0" y1="32" x2="40" y2="33" stroke="#b07920" stroke-width="0.5"/>
+                </pattern>
+              </defs>
+              <rect x="0" y="0" width="800" height="460" fill="#fafaf6"/>
+              <rect x="60" y="30" width="680" height="400" fill="url(#woodGrain)" stroke="#b07920" stroke-width="1.5" stroke-dasharray="6 4" rx="2"/>
+              <g transform="translate(400, 230)">
+                <text text-anchor="middle" font-family="Outfit" font-size="18" font-weight="500" fill="#8a948d">Panel 5.0 × 3.0 m</text>
+                <text text-anchor="middle" y="24" font-family="Outfit" font-size="12" fill="#8a948d">Doble clic para añadir la primera ventana</text>
+              </g>
+              <g transform="translate(400, 230)" stroke="#244028" stroke-width="1.5" stroke-linecap="round" opacity="0.5">
+                <line x1="-12" y1="0" x2="12" y2="0"/>
+                <line x1="0" y1="-12" x2="0" y2="12"/>
+              </g>
+              <g stroke="#8a948d" stroke-width="0.5" fill="#5e6660" font-family="JetBrains Mono" font-size="10">
+                <line x1="60" y1="14" x2="740" y2="14"/>
+                <line x1="60" y1="10" x2="60" y2="18"/>
+                <line x1="740" y1="10" x2="740" y2="18"/>
+                <rect x="385" y="6" width="30" height="14" fill="#fafaf6" stroke="none"/>
+                <text x="400" y="16" text-anchor="middle">5.00 m</text>
+              </g>
+              <g stroke="#8a948d" stroke-width="0.5" fill="#5e6660" font-family="JetBrains Mono" font-size="10">
+                <line x1="44" y1="30" x2="44" y2="430"/>
+                <line x1="40" y1="30" x2="48" y2="30"/>
+                <line x1="40" y1="430" x2="48" y2="430"/>
+                <rect x="30" y="220" width="28" height="14" fill="#fafaf6" stroke="none"/>
+                <text x="44" y="230" text-anchor="middle">3.00 m</text>
+              </g>
+            </svg>
+          </div>
+          <div class="canvas-hint">
+            <div class="shortcuts">
+              <span><span class="kbd">Doble clic</span> añade hueco</span>
+              <span><span class="kbd">Supr</span> elimina</span>
+              <span><span class="kbd">Snap</span> 50 mm</span>
+            </div>
+            <span>Vista 2D · escala 1:50</span>
+          </div>
+        </div>
+
+        <div class="art-col r">
+          <div class="col-title">Resultado</div>
+          <div class="status-card empty">
+            <div class="badge">Esperando datos</div>
+            <div class="pct">—</div>
+            <div class="label">Aprovechamiento del montante crítico</div>
+            <div class="verdict">Añade al menos un hueco para empezar a calcular.</div>
+          </div>
+          <div class="sum-card" style="opacity: 0.55;">
+            <div class="sum-row"><span class="lbl">Sección propuesta</span><span class="val">—</span></div>
+            <div class="sum-row"><span class="lbl">Separación montantes</span><span class="val">—</span></div>
+            <div class="sum-row"><span class="lbl">Total piezas</span><span class="val">—</span></div>
+          </div>
+          <div class="empty-result">
+            <div class="ico">↻</div>
+            <h4>El resultado se actualiza solo</h4>
+            <p>En cuanto añadas un hueco o cambies una dimensión, el panel de la derecha mostrará la sección y el veredicto. No hay botón "Calcular" en el flujo normal.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="state-panel" data-state="typical">
+
+        <div class="art-col l">
+          <div class="col-title">Entrada <span class="hint">en vivo</span></div>
+
+          <div class="field-group">
+            <div class="field-group-title">Panel</div>
+            <div class="field-row">
+              <div class="field">
+                <div class="field-label">Ancho</div>
+                <div class="field-input focus">
+                  <div class="stepper"><button class="stepper-btn">−</button><button class="stepper-btn">+</button></div>
+                  <input type="text" value="5.0">
+                  <span class="unit">m</span>
+                </div>
+              </div>
+              <div class="field">
+                <div class="field-label">Alto</div>
+                <div class="field-input">
+                  <div class="stepper"><button class="stepper-btn">−</button><button class="stepper-btn">+</button></div>
+                  <input type="text" value="3.0">
+                  <span class="unit">m</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-group-title">Huecos <span style="font-weight:500; color:var(--ink-soft); letter-spacing:0;">· 2</span></div>
+            <div class="hueco-list">
+              <div class="hueco">
+                <div class="ico">▭</div>
+                <div class="name">Ventana 1<small>1.20 × 1.20 m</small></div>
+                <span class="del" title="Eliminar">✕</span>
+              </div>
+              <div class="hueco">
+                <div class="ico">▭</div>
+                <div class="name">Ventana 2<small>1.00 × 1.20 m</small></div>
+                <span class="del" title="Eliminar">✕</span>
+              </div>
+            </div>
+            <div class="hueco-add">Añadir ventana o puerta</div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-group-title">Contexto</div>
+            <div class="field">
+              <div class="field-label">Ciudad</div>
+              <div class="field-input select">
+                <input type="text" value="Madrid" readonly>
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-label">Nº de plantas</div>
+              <div class="field-input select">
+                <input type="text" value="3 plantas" readonly>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; font-size:11px; color:var(--ink-soft); padding: 0 2px;">
+              <span style="color: var(--ok);">●</span> Zona A · urbano (auto)
+            </div>
+          </div>
+
+          <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px;">
+            <div class="adv"><span class="left">Ajustes avanzados</span><span style="font-size:10px; color: var(--muted);">cerrado</span></div>
+          </div>
+        </div>
+
+        <div class="art-col c">
+          <div class="canvas-toolbar">
+            <div class="canvas-title">Vista del panel <small>· 2 huecos · 5.0 × 3.0 m</small></div>
+            <div class="canvas-actions">
+              <button class="active">2D</button>
+              <button>3D</button>
+              <span class="sep"></span>
+              <button>Ajustar</button>
+              <button>↻</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <svg class="canvas-svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet">
+              <defs>
+                <pattern id="woodGrain2" patternUnits="userSpaceOnUse" width="800" height="460">
+                  <rect width="800" height="460" fill="#f8f5ed"/>
+                  <line x1="0" y1="60" x2="800" y2="60" stroke="#e8dcc0" stroke-width="0.5"/>
+                  <line x1="0" y1="130" x2="800" y2="132" stroke="#e8dcc0" stroke-width="0.5"/>
+                  <line x1="0" y1="210" x2="800" y2="208" stroke="#e8dcc0" stroke-width="0.5"/>
+                  <line x1="0" y1="290" x2="800" y2="292" stroke="#e8dcc0" stroke-width="0.5"/>
+                  <line x1="0" y1="370" x2="800" y2="368" stroke="#e8dcc0" stroke-width="0.5"/>
+                </pattern>
+                <pattern id="woodPiece2" patternUnits="userSpaceOnUse" width="40" height="40">
+                  <rect width="40" height="40" fill="#df9c2c"/>
+                  <line x1="0" y1="8" x2="40" y2="9" stroke="#b07920" stroke-width="0.6"/>
+                  <line x1="0" y1="20" x2="40" y2="19" stroke="#b07920" stroke-width="0.5"/>
+                  <line x1="0" y1="32" x2="40" y2="33" stroke="#b07920" stroke-width="0.5"/>
+                </pattern>
+              </defs>
+              <rect x="0" y="0" width="800" height="460" fill="#fafaf6"/>
+              <rect x="60" y="30" width="680" height="400" fill="url(#woodGrain2)" stroke="#b07920" stroke-width="1.5" rx="2"/>
+              <rect x="60" y="30" width="680" height="14" fill="url(#woodPiece2)" stroke="#b07920" stroke-width="0.5"/>
+              <rect x="60" y="416" width="680" height="14" fill="url(#woodPiece2)" stroke="#b07920" stroke-width="0.5"/>
+              <rect x="156" y="44" width="6" height="372" fill="url(#woodPiece2)"/>
+              <rect x="252" y="44" width="6" height="372" fill="url(#woodPiece2)"/>
+              <rect x="348" y="44" width="6" height="372" fill="url(#woodPiece2)"/>
+              <rect x="444" y="44" width="6" height="372" fill="url(#woodPiece2)"/>
+              <rect x="540" y="44" width="6" height="372" fill="url(#woodPiece2)"/>
+              <rect x="636" y="44" width="6" height="372" fill="url(#woodPiece2)"/>
+              <g>
+                <rect x="180" y="160" width="192" height="192" fill="#ffffff" stroke="#244028" stroke-width="2" rx="2"/>
+                <rect x="180" y="160" width="192" height="192" fill="rgba(36, 64, 40, 0.05)" rx="2"/>
+                <line x1="276" y1="160" x2="276" y2="352" stroke="#244028" stroke-width="1.5" opacity="0.5"/>
+                <line x1="180" y1="256" x2="372" y2="256" stroke="#244028" stroke-width="1.5" opacity="0.5"/>
+                <rect x="270" y="350" width="12" height="8" fill="#244028" rx="1"/>
+                <text x="276" y="380" text-anchor="middle" font-family="Outfit" font-size="9" fill="#5e6660" font-weight="500">V1 · 1.20 × 1.20</text>
+              </g>
+              <g>
+                <rect x="460" y="160" width="160" height="192" fill="#ffffff" stroke="#244028" stroke-width="2" rx="2"/>
+                <rect x="460" y="160" width="160" height="192" fill="rgba(36, 64, 40, 0.05)" rx="2"/>
+                <line x1="540" y1="160" x2="540" y2="352" stroke="#244028" stroke-width="1.5" opacity="0.5"/>
+                <line x1="460" y1="256" x2="620" y2="256" stroke="#244028" stroke-width="1.5" opacity="0.5"/>
+                <rect x="534" y="350" width="12" height="8" fill="#244028" rx="1"/>
+                <text x="540" y="380" text-anchor="middle" font-family="Outfit" font-size="9" fill="#5e6660" font-weight="500">V2 · 1.00 × 1.20</text>
+              </g>
+              <g fill="#df9c2c" stroke="#fff" stroke-width="1.5">
+                <circle cx="180" cy="160" r="3"/>
+                <circle cx="372" cy="160" r="3"/>
+                <circle cx="180" cy="352" r="3"/>
+                <circle cx="372" cy="352" r="3"/>
+              </g>
+              <g stroke="#8a948d" stroke-width="0.5" fill="#5e6660" font-family="JetBrains Mono" font-size="10">
+                <line x1="60" y1="14" x2="740" y2="14"/>
+                <line x1="60" y1="10" x2="60" y2="18"/>
+                <line x1="740" y1="10" x2="740" y2="18"/>
+                <rect x="385" y="6" width="30" height="14" fill="#fafaf6" stroke="none"/>
+                <text x="400" y="16" text-anchor="middle">5.00 m</text>
+              </g>
+              <g stroke="#8a948d" stroke-width="0.5" fill="#5e6660" font-family="JetBrains Mono" font-size="10">
+                <line x1="44" y1="30" x2="44" y2="430"/>
+                <line x1="40" y1="30" x2="48" y2="30"/>
+                <line x1="40" y1="430" x2="48" y2="430"/>
+                <rect x="30" y="220" width="28" height="14" fill="#fafaf6" stroke="none"/>
+                <text x="44" y="230" text-anchor="middle">3.00 m</text>
+              </g>
+            </svg>
+          </div>
+          <div class="canvas-hint">
+            <div class="shortcuts">
+              <span><span class="kbd">Click</span> selecciona</span>
+              <span><span class="kbd">Arrastrar</span> mueve</span>
+              <span><span class="kbd">Doble clic</span> añade</span>
+            </div>
+            <span style="color: var(--ok);">● Validado en vivo</span>
+          </div>
+        </div>
+
+        <div class="art-col r">
+          <div class="col-title">Resultado <span class="hint">APTO</span></div>
+          <div class="status-card ok">
+            <div class="badge">Apto</div>
+            <div class="pct">67<small>%</small></div>
+            <div class="label">Aprovechamiento del montante crítico</div>
+            <div class="gauge"><div class="fill ok" style="width: 67%"></div></div>
+            <div class="gauge-scale"><span>0</span><span>50%</span><span>100%</span></div>
+            <div class="verdict">La sección aguanta con margen. <br>Puedes usar 90 × 140 mm en C24.</div>
+          </div>
+          <div class="sec-card">
+            <div class="sec-card-title">Sección propuesta <span class="more">ajustar ▸</span></div>
+            <div class="sec-specimen">
+              <div class="sec-visual"></div>
+              <div class="sec-info">
+                <div class="main">90 × 140<small>mm</small></div>
+                <div class="sub">Madera laminada C24</div>
+                <div class="sub">Separación cada 600 mm</div>
+              </div>
+            </div>
+          </div>
+          <div class="sum-card">
+            <div class="sum-row"><span class="lbl">Montantes largos</span><span class="val">5</span></div>
+            <div class="sum-row"><span class="lbl">Jambas</span><span class="val">4</span></div>
+            <div class="sum-row"><span class="lbl">Dinteles</span><span class="val">2</span></div>
+            <div class="sum-row"><span class="lbl">Alfeizares</span><span class="val">2</span></div>
+            <div class="sum-row"><span class="lbl">Durmiente + testero</span><span class="val">2 + 2 <small>m</small></span></div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-secondary">Ver detalles</button>
+            <button class="btn btn-primary">Exportar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="state-panel" data-state="limit">
+
+        <div class="art-col l">
+          <div class="col-title">Entrada <span class="hint">en vivo</span></div>
+
+          <div class="field-group">
+            <div class="field-group-title">Panel</div>
+            <div class="field-row">
+              <div class="field">
+                <div class="field-label">Ancho</div>
+                <div class="field-input">
+                  <div class="stepper"><button class="stepper-btn">−</button><button class="stepper-btn">+</button></div>
+                  <input type="text" value="5.0">
+                  <span class="unit">m</span>
+                </div>
+              </div>
+              <div class="field">
+                <div class="field-label">Alto</div>
+                <div class="field-input">
+                  <div class="stepper"><button class="stepper-btn">−</button><button class="stepper-btn">+</button></div>
+                  <input type="text" value="3.0">
+                  <span class="unit">m</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-group-title">Huecos <span style="font-weight:500; color:var(--warn); letter-spacing:0;">· 3 · justo</span></div>
+            <div class="hueco-list">
+              <div class="hueco" style="border-color: rgba(180, 83, 9, 0.3); background: var(--warn-soft);">
+                <div class="ico" style="background: var(--warn-soft); color: var(--warn);">!</div>
+                <div class="name">Ventana 1<small>1.20 × 1.20 m</small></div>
+                <span class="del">✕</span>
+              </div>
+              <div class="hueco" style="border-color: rgba(180, 83, 9, 0.3); background: var(--warn-soft);">
+                <div class="ico" style="background: var(--warn-soft); color: var(--warn);">!</div>
+                <div class="name">Puerta<small>0.90 × 2.10 m</small></div>
+                <span class="del">✕</span>
+              </div>
+              <div class="hueco" style="border-color: rgba(180, 83, 9, 0.3); background: var(--warn-soft);">
+                <div class="ico" style="background: var(--warn-soft); color: var(--warn);">!</div>
+                <div class="name">Ventana 3<small>1.00 × 1.20 m</small></div>
+                <span class="del">✕</span>
+              </div>
+            </div>
+            <div class="hueco-add">Añadir ventana o puerta</div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-group-title">Contexto</div>
+            <div class="field">
+              <div class="field-label">Ciudad</div>
+              <div class="field-input select">
+                <input type="text" value="Madrid" readonly>
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-label">Nº de plantas</div>
+              <div class="field-input select">
+                <input type="text" value="3 plantas" readonly>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; font-size:11px; color:var(--ink-soft); padding: 0 2px;">
+              <span style="color: var(--ok);">●</span> Zona A · urbano (auto)
+            </div>
+          </div>
+
+          <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px;">
+            <div class="adv"><span class="left">Ajustes avanzados</span><span style="font-size:10px; color: var(--muted);">cerrado</span></div>
+          </div>
+        </div>
+
+        <div class="art-col c">
+          <div class="canvas-toolbar">
+            <div class="canvas-title">Vista del panel <small>· 3 huecos · 5.0 × 3.0 m · dintel corto</small></div>
+            <div class="canvas-actions">
+              <button class="active">2D</button>
+              <button>3D</button>
+              <span class="sep"></span>
+              <button>Ajustar</button>
+              <button>↻</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <svg class="canvas-svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet">
+              <defs>
+                <pattern id="woodGrain3" patternUnits="userSpaceOnUse" width="800" height="460">
+                  <rect width="800" height="460" fill="#f8f5ed"/>
+                  <line x1="0" y1="60" x2="800" y2="60" stroke="#e8dcc0" stroke-width="0.5"/>
+                  <line x1="0" y1="130" x2="800" y2="132" stroke="#e8dcc0" stroke-width="0.5"/>
+                  <line x1="0" y1="210" x2="800" y2="208" stroke="#e8dcc0" stroke-width="0.5"/>
+                  <line x1="0" y1="290" x2="800" y2="292" stroke="#e8dcc0" stroke-width="0.5"/>
+                  <line x1="0" y1="370" x2="800" y2="368" stroke="#e8dcc0" stroke-width="0.5"/>
+                </pattern>
+                <pattern id="woodPiece3" patternUnits="userSpaceOnUse" width="40" height="40">
+                  <rect width="40" height="40" fill="#df9c2c"/>
+                  <line x1="0" y1="8" x2="40" y2="9" stroke="#b07920" stroke-width="0.6"/>
+                  <line x1="0" y1="20" x2="40" y2="19" stroke="#b07920" stroke-width="0.5"/>
+                  <line x1="0" y1="32" x2="40" y2="33" stroke="#b07920" stroke-width="0.5"/>
+                </pattern>
+              </defs>
+              <rect x="0" y="0" width="800" height="460" fill="#fafaf6"/>
+              <rect x="60" y="30" width="680" height="400" fill="url(#woodGrain3)" stroke="#b07920" stroke-width="1.5" rx="2"/>
+              <rect x="60" y="30" width="680" height="14" fill="url(#woodPiece3)"/>
+              <rect x="60" y="416" width="680" height="14" fill="url(#woodPiece3)"/>
+              <rect x="100" y="44" width="6" height="372" fill="url(#woodPiece3)"/>
+              <rect x="196" y="44" width="6" height="372" fill="url(#woodPiece3)"/>
+              <rect x="280" y="44" width="6" height="372" fill="url(#woodPiece3)"/>
+              <rect x="370" y="44" width="6" height="372" fill="url(#woodPiece3)"/>
+              <rect x="460" y="44" width="6" height="372" fill="url(#woodPiece3)"/>
+              <rect x="540" y="44" width="6" height="372" fill="url(#woodPiece3)"/>
+              <rect x="620" y="44" width="6" height="372" fill="url(#woodPiece3)"/>
+              <rect x="700" y="44" width="6" height="372" fill="url(#woodPiece3)"/>
+              <g>
+                <rect x="118" y="160" width="156" height="160" fill="#ffffff" stroke="#244028" stroke-width="2" rx="2"/>
+                <line x1="196" y1="160" x2="196" y2="320" stroke="#244028" stroke-width="1" opacity="0.5"/>
+                <line x1="118" y1="240" x2="274" y2="240" stroke="#244028" stroke-width="1" opacity="0.5"/>
+                <text x="196" y="350" text-anchor="middle" font-family="Outfit" font-size="9" fill="#5e6660">V1</text>
+              </g>
+              <g>
+                <rect x="290" y="78" width="144" height="352" fill="#ffffff" stroke="#b45309" stroke-width="2" stroke-dasharray="3 2" rx="2"/>
+                <rect x="290" y="78" width="144" height="352" fill="rgba(180, 83, 9, 0.06)" rx="2"/>
+                <line x1="362" y1="78" x2="362" y2="430" stroke="#244028" stroke-width="1" opacity="0.5"/>
+                <text x="362" y="450" text-anchor="middle" font-family="Outfit" font-size="9" fill="#b45309" font-weight="600">Puerta · 0.90 × 2.10</text>
+              </g>
+              <g>
+                <rect x="450" y="160" width="160" height="160" fill="#ffffff" stroke="#244028" stroke-width="2" rx="2"/>
+                <line x1="530" y1="160" x2="530" y2="320" stroke="#244028" stroke-width="1" opacity="0.5"/>
+                <line x1="450" y1="240" x2="610" y2="240" stroke="#244028" stroke-width="1" opacity="0.5"/>
+                <text x="530" y="350" text-anchor="middle" font-family="Outfit" font-size="9" fill="#5e6660">V3</text>
+              </g>
+              <g>
+                <rect x="196" y="78" width="94" height="14" fill="#b45309" rx="1" opacity="0.85"/>
+                <text x="243" y="66" text-anchor="middle" font-family="Outfit" font-size="9" fill="#b45309" font-weight="600">Dintel corto · 0.78 m</text>
+              </g>
+              <g stroke="#8a948d" stroke-width="0.5" fill="#5e6660" font-family="JetBrains Mono" font-size="10">
+                <line x1="60" y1="14" x2="740" y2="14"/>
+                <line x1="60" y1="10" x2="60" y2="18"/>
+                <line x1="740" y1="10" x2="740" y2="18"/>
+                <rect x="385" y="6" width="30" height="14" fill="#fafaf6" stroke="none"/>
+                <text x="400" y="16" text-anchor="middle">5.00 m</text>
+              </g>
+              <g stroke="#8a948d" stroke-width="0.5" fill="#5e6660" font-family="JetBrains Mono" font-size="10">
+                <line x1="44" y1="30" x2="44" y2="430"/>
+                <line x1="40" y1="30" x2="48" y2="30"/>
+                <line x1="40" y1="430" x2="48" y2="430"/>
+                <rect x="30" y="220" width="28" height="14" fill="#fafaf6" stroke="none"/>
+                <text x="44" y="230" text-anchor="middle">3.00 m</text>
+              </g>
+            </svg>
+          </div>
+          <div class="canvas-hint">
+            <div class="shortcuts">
+              <span><span class="kbd">Click</span> selecciona</span>
+              <span><span class="kbd">Arrastrar</span> mueve</span>
+            </div>
+            <span style="color: var(--warn);">● 1 alerta · dintel corto</span>
+          </div>
+        </div>
+
+        <div class="art-col r">
+          <div class="col-title">Resultado <span class="hint" style="color: var(--warn);">APTO LÍMITE</span></div>
+          <div class="status-card warn">
+            <div class="badge">Apto al límite</div>
+            <div class="pct">92<small>%</small></div>
+            <div class="label">Aprovechamiento del montante crítico</div>
+            <div class="gauge"><div class="fill warn" style="width: 92%"></div></div>
+            <div class="gauge-scale"><span>0</span><span>50%</span><span>100%</span></div>
+            <div class="verdict">Cumple, pero con poco margen. Considera subir a 90 × 160 o separar más los montantes.</div>
+          </div>
+          <div class="sec-card">
+            <div class="sec-card-title">Sección propuesta <span class="more">ajustar ▸</span></div>
+            <div class="sec-specimen">
+              <div class="sec-visual" style="height: 84px;"></div>
+              <div class="sec-info">
+                <div class="main">90 × 160<small>mm</small></div>
+                <div class="sub">Madera laminada C24</div>
+                <div class="sub" style="color: var(--warn);">↑ sube desde 90 × 140</div>
+              </div>
+            </div>
+          </div>
+          <div class="sum-card">
+            <div class="sum-row"><span class="lbl">Montantes largos</span><span class="val">6</span></div>
+            <div class="sum-row"><span class="lbl">Jambas</span><span class="val">6</span></div>
+            <div class="sum-row" style="color: var(--warn);"><span class="lbl">Dintel corto</span><span class="val" style="color: var(--warn);">0.78 m <small>· revisar</small></span></div>
+            <div class="sum-row"><span class="lbl">Alfeizares</span><span class="val">3</span></div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-secondary">Aplicar sugerencia</button>
+            <button class="btn btn-primary">Ver detalles</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="state-panel" data-state="advanced">
+
+        <div class="art-col l">
+          <div class="col-title">Entrada <span class="hint">modo técnico</span></div>
+
+          <div class="field-group">
+            <div class="field-group-title">Panel</div>
+            <div class="field-row">
+              <div class="field">
+                <div class="field-label">Ancho</div>
+                <div class="field-input">
+                  <div class="stepper"><button class="stepper-btn">−</button><button class="stepper-btn">+</button></div>
+                  <input type="text" value="5.0">
+                  <span class="unit">m</span>
+                </div>
+              </div>
+              <div class="field">
+                <div class="field-label">Alto</div>
+                <div class="field-input">
+                  <div class="stepper"><button class="stepper-btn">−</button><button class="stepper-btn">+</button></div>
+                  <input type="text" value="3.0">
+                  <span class="unit">m</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-group-title">Huecos <span style="font-weight:500; color:var(--ink-soft); letter-spacing:0;">· 2</span></div>
+            <div class="hueco-list">
+              <div class="hueco">
+                <div class="ico">▭</div>
+                <div class="name">Ventana 1<small>1.20 × 1.20 m</small></div>
+                <span class="del">✕</span>
+              </div>
+              <div class="hueco">
+                <div class="ico">▭</div>
+                <div class="name">Ventana 2<small>1.00 × 1.20 m</small></div>
+                <span class="del">✕</span>
+              </div>
+            </div>
+            <div class="hueco-add">Añadir ventana o puerta</div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-group-title">Contexto</div>
+            <div class="field">
+              <div class="field-label">Ciudad</div>
+              <div class="field-input select">
+                <input type="text" value="Madrid" readonly>
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-label">Nº de plantas</div>
+              <div class="field-input select">
+                <input type="text" value="3 plantas" readonly>
+              </div>
+            </div>
+          </div>
+
+          <div class="adv-panel">
+            <div class="adv-panel-title">Ajustes avanzados <span class="close">cerrar ▴</span></div>
+            <div class="adv-grid">
+              <div class="field">
+                <div class="field-label">Zona eólica <span class="help">CTE</span></div>
+                <div class="field-input select"><input value="A" readonly></div>
+              </div>
+              <div class="field">
+                <div class="field-label">Aspereza <span class="help">CTE</span></div>
+                <div class="field-input select"><input value="IV · Urbano" readonly></div>
+              </div>
+              <div class="field">
+                <div class="field-label">C<sub>pe,10</sub></div>
+                <div class="field-input"><input value="-0.7"><span class="unit">—</span></div>
+              </div>
+              <div class="field">
+                <div class="field-label">Altura referencia</div>
+                <div class="field-input"><input value="9.0"><span class="unit">m</span></div>
+              </div>
+            </div>
+            <div style="margin-top: 10px; font-size: 11px; font-weight: 600; color: var(--green); letter-spacing: 0.6px;">SECCIONES DE MADERA</div>
+            <div class="adv-grid" style="margin-top: 6px;">
+              <div class="field"><div class="field-label">Durmiente</div><div class="field-input"><input value="90×140"><span class="unit">C24</span></div></div>
+              <div class="field"><div class="field-label">Testero</div><div class="field-input"><input value="90×140"><span class="unit">C24</span></div></div>
+              <div class="field"><div class="field-label">Montante largo</div><div class="field-input"><input value="90×140"><span class="unit">C24</span></div></div>
+              <div class="field"><div class="field-label">Montante corto</div><div class="field-input"><input value="90×140"><span class="unit">C24</span></div></div>
+              <div class="field"><div class="field-label">Jamba</div><div class="field-input"><input value="90×140"><span class="unit">C24</span></div></div>
+              <div class="field"><div class="field-label">Dintel</div><div class="field-input"><input value="90×160"><span class="unit">C24</span></div></div>
+              <div class="field"><div class="field-label">Alfeizar</div><div class="field-input"><input value="90×140"><span class="unit">C24</span></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="art-col c">
+          <div class="canvas-toolbar">
+            <div class="canvas-title">Vista del panel <small>· 2 huecos · 5.0 × 3.0 m</small></div>
+            <div class="canvas-actions">
+              <button class="active">2D</button>
+              <button>3D</button>
+              <span class="sep"></span>
+              <button>Ajustar</button>
+              <button>↻</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <svg class="canvas-svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet">
+              <defs>
+                <pattern id="woodGrain4" patternUnits="userSpaceOnUse" width="800" height="460">
+                  <rect width="800" height="460" fill="#f8f5ed"/>
+                  <line x1="0" y1="60" x2="800" y2="60" stroke="#e8dcc0" stroke-width="0.5"/>
+                  <line x1="0" y1="130" x2="800" y2="132" stroke="#e8dcc0" stroke-width="0.5"/>
+                  <line x1="0" y1="210" x2="800" y2="208" stroke="#e8dcc0" stroke-width="0.5"/>
+                  <line x1="0" y1="290" x2="800" y2="292" stroke="#e8dcc0" stroke-width="0.5"/>
+                  <line x1="0" y1="370" x2="800" y2="368" stroke="#e8dcc0" stroke-width="0.5"/>
+                </pattern>
+                <pattern id="woodPiece4" patternUnits="userSpaceOnUse" width="40" height="40">
+                  <rect width="40" height="40" fill="#df9c2c"/>
+                  <line x1="0" y1="8" x2="40" y2="9" stroke="#b07920" stroke-width="0.6"/>
+                  <line x1="0" y1="20" x2="40" y2="19" stroke="#b07920" stroke-width="0.5"/>
+                  <line x1="0" y1="32" x2="40" y2="33" stroke="#b07920" stroke-width="0.5"/>
+                </pattern>
+              </defs>
+              <rect x="0" y="0" width="800" height="460" fill="#fafaf6"/>
+              <rect x="60" y="30" width="680" height="400" fill="url(#woodGrain4)" stroke="#b07920" stroke-width="1.5" rx="2"/>
+              <rect x="60" y="30" width="680" height="14" fill="url(#woodPiece4)"/>
+              <rect x="60" y="416" width="680" height="14" fill="url(#woodPiece4)"/>
+              <rect x="156" y="44" width="6" height="372" fill="url(#woodPiece4)"/>
+              <rect x="252" y="44" width="6" height="372" fill="url(#woodPiece4)"/>
+              <rect x="348" y="44" width="6" height="372" fill="url(#woodPiece4)"/>
+              <rect x="444" y="44" width="6" height="372" fill="url(#woodPiece4)"/>
+              <rect x="540" y="44" width="6" height="372" fill="url(#woodPiece4)"/>
+              <rect x="636" y="44" width="6" height="372" fill="url(#woodPiece4)"/>
+              <g>
+                <rect x="180" y="160" width="192" height="192" fill="#ffffff" stroke="#244028" stroke-width="2" rx="2"/>
+                <rect x="180" y="160" width="192" height="192" fill="rgba(36, 64, 40, 0.05)" rx="2"/>
+                <line x1="276" y1="160" x2="276" y2="352" stroke="#244028" stroke-width="1.5" opacity="0.5"/>
+                <line x1="180" y1="256" x2="372" y2="256" stroke="#244028" stroke-width="1.5" opacity="0.5"/>
+              </g>
+              <g>
+                <rect x="460" y="160" width="160" height="192" fill="#ffffff" stroke="#244028" stroke-width="2" rx="2"/>
+                <rect x="460" y="160" width="160" height="192" fill="rgba(36, 64, 40, 0.05)" rx="2"/>
+                <line x1="540" y1="160" x2="540" y2="352" stroke="#244028" stroke-width="1.5" opacity="0.5"/>
+                <line x1="460" y1="256" x2="620" y2="256" stroke="#244028" stroke-width="1.5" opacity="0.5"/>
+              </g>
+              <g stroke="#8a948d" stroke-width="0.5" fill="#5e6660" font-family="JetBrains Mono" font-size="10">
+                <line x1="60" y1="14" x2="740" y2="14"/>
+                <line x1="60" y1="10" x2="60" y2="18"/>
+                <line x1="740" y1="10" x2="740" y2="18"/>
+                <rect x="385" y="6" width="30" height="14" fill="#fafaf6" stroke="none"/>
+                <text x="400" y="16" text-anchor="middle">5.00 m</text>
+              </g>
+              <g stroke="#8a948d" stroke-width="0.5" fill="#5e6660" font-family="JetBrains Mono" font-size="10">
+                <line x1="44" y1="30" x2="44" y2="430"/>
+                <line x1="40" y1="30" x2="48" y2="30"/>
+                <line x1="40" y1="430" x2="48" y2="430"/>
+                <rect x="30" y="220" width="28" height="14" fill="#fafaf6" stroke="none"/>
+                <text x="44" y="230" text-anchor="middle">3.00 m</text>
+              </g>
+            </svg>
+          </div>
+          <div class="canvas-hint">
+            <div class="shortcuts">
+              <span>q<sub>e</sub> ≈ 0.86 kN/m²</span>
+              <span>q<sub>w</sub> = 0.86 × 0.94 = 0.81 kN/m²</span>
+            </div>
+            <span>v = 9.0 m/s · CTE DB-SE-AE</span>
+          </div>
+        </div>
+
+        <div class="art-col r">
+          <div class="col-title">Resultado <span class="hint">técnico</span></div>
+          <div class="status-card ok">
+            <div class="badge">Apto</div>
+            <div class="pct">67<small>%</small></div>
+            <div class="label">Aprovechamiento del montante crítico</div>
+            <div class="gauge"><div class="fill ok" style="width: 67%"></div></div>
+            <div class="gauge-scale"><span>0</span><span>50%</span><span>100%</span></div>
+            <div class="verdict">Cumple ELU y ELS con margen.</div>
+          </div>
+          <div class="sec-card">
+            <div class="sec-card-title">Sección propuesta <span class="more">ajustar ▸</span></div>
+            <div class="sec-specimen">
+              <div class="sec-visual"></div>
+              <div class="sec-info">
+                <div class="main">90 × 140<small>mm</small></div>
+                <div class="sub">Madera laminada C24</div>
+                <div class="sub">Separación cada 600 mm</div>
+              </div>
+            </div>
+          </div>
+          <div class="sum-card" style="background: var(--surface-2);">
+            <div class="sum-card-title" style="font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--green); margin-bottom: 6px;">5 checks</div>
+            <div class="checks-list">
+              <div class="check-row ok"><div class="ico">✓</div><div class="name">Tensión flexión (σ<sub>m,y,d</sub>)</div><div class="ratio">0.41</div></div>
+              <div class="check-row ok"><div class="ico">✓</div><div class="name">Tensión cortante (τ<sub>d</sub>)</div><div class="ratio">0.22</div></div>
+              <div class="check-row ok"><div class="ico">✓</div><div class="name">Pandeo (k<sub>c</sub>)</div><div class="ratio">0.58</div></div>
+              <div class="check-row ok"><div class="ico">✓</div><div class="name">Deformación (w<sub>inst</sub>)</div><div class="ratio">L/385</div></div>
+              <div class="check-row ok"><div class="ico">✓</div><div class="name">Vuelco lateral</div><div class="ratio">0.31</div></div>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-secondary">Diagrama M/V</button>
+            <button class="btn btn-primary">Exportar PDF</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="artifact-meta">
+      <span><strong>Opción A · Una pantalla, tres zonas</strong></span>
+      <span class="sep"></span>
+      <span>1280 × 720+ recomendado</span>
+      <span class="sep"></span>
+      <span>Sin jerga CTE por defecto · sección y veredicto en lenguaje plano</span>
+    </div>
+  </div>
+
+  <section class="block">
+    <div class="eyebrow">Micro-variaciones</div>
+    <h2 class="h-section">Dónde viven los "Ajustes avanzados"</h2>
+    <p class="lede">Misma Opción A, distintos sitios para los detalles técnicos. La elección cambia el ritmo y la jerarquía visual.</p>
+
+    <div class="vstrip">
+      <div class="vmini">
+        <div class="vmini-head">
+          <span class="vmini-tag">A1</span>
+          <span class="vmini-title">Panel lateral izquierdo</span>
+        </div>
+        <div class="vmini-body" style="display: flex; gap: 8px; padding: 12px;">
+          <div style="flex: 0 0 38%; display: flex; flex-direction: column; gap: 4px;">
+            <div style="background: var(--green-soft); border: 1px solid var(--border-2); border-radius: 5px; padding: 5px 7px; font-size: 9px; font-weight: 600; color: var(--green);">Avanzado ▲</div>
+            <div style="background: var(--surface-2); border-radius: 4px; height: 18px;"></div>
+            <div style="background: var(--surface-2); border-radius: 4px; height: 18px;"></div>
+            <div style="background: var(--surface-2); border-radius: 4px; height: 18px;"></div>
+            <div style="background: var(--surface-2); border-radius: 4px; height: 18px;"></div>
+            <div style="background: var(--surface-2); border-radius: 4px; height: 18px;"></div>
+            <div style="background: var(--surface-2); border-radius: 4px; height: 18px;"></div>
+            <div style="background: var(--surface-2); border-radius: 4px; height: 18px;"></div>
+          </div>
+          <div style="flex: 1; background: var(--surface-2); border-radius: 5px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 9px;">lienzo</div>
+        </div>
+        <div class="vmini-foot"><strong>A1.</strong> Todo en un vistazo vertical. El usuario que abre "Avanzado" ve el árbol completo sin cambiar de columna.</div>
+      </div>
+
+      <div class="vmini" style="border-color: var(--green); box-shadow: 0 0 0 3px var(--green-soft);">
+        <div class="vmini-head" style="background: var(--green-soft);">
+          <span class="vmini-tag" style="background: var(--green); color: #fff;">A2</span>
+          <span class="vmini-title">Cajón inferior desplegable</span>
+        </div>
+        <div class="vmini-body" style="padding: 0; display: flex; flex-direction: column;">
+          <div style="display: flex; gap: 6px; padding: 12px;">
+            <div style="flex: 0 0 28%; display: flex; flex-direction: column; gap: 3px;">
+              <div style="background: var(--surface-2); border-radius: 4px; height: 10px;"></div>
+              <div style="background: var(--surface-2); border-radius: 4px; height: 10px;"></div>
+              <div style="background: var(--surface-2); border-radius: 4px; height: 10px;"></div>
+              <div style="background: var(--surface-2); border-radius: 4px; height: 10px;"></div>
+            </div>
+            <div style="flex: 1; background: var(--surface-2); border-radius: 5px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 9px;">lienzo</div>
+          </div>
+          <div style="background: var(--wood-soft); border-top: 1.5px solid var(--wood); padding: 8px 12px; display: flex; align-items: center; justify-content: space-between;">
+            <span style="font-size: 9px; font-weight: 700; color: var(--wood-dark); letter-spacing: 0.8px;">AVANZADO ▲ · q<sub>e</sub>, CTE, secciones</span>
+          </div>
+          <div style="background: var(--surface); padding: 10px 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;">
+            <div style="background: var(--surface-2); border-radius: 4px; height: 24px;"></div>
+            <div style="background: var(--surface-2); border-radius: 4px; height: 24px;"></div>
+            <div style="background: var(--surface-2); border-radius: 4px; height: 24px;"></div>
+            <div style="background: var(--surface-2); border-radius: 4px; height: 24px;"></div>
+            <div style="background: var(--surface-2); border-radius: 4px; height: 24px;"></div>
+            <div style="background: var(--surface-2); border-radius: 4px; height: 24px;"></div>
+            <div style="background: var(--surface-2); border-radius: 4px; height: 24px;"></div>
+            <div style="background: var(--surface-2); border-radius: 4px; height: 24px;"></div>
+          </div>
+        </div>
+        <div class="vmini-foot"><strong>A2.</strong> El lienzo gana altura cuando se abre. "Abro la trampilla solo cuando lo necesito" — sensación más de producto acabado.</div>
+      </div>
+
+      <div class="vmini">
+        <div class="vmini-head">
+          <span class="vmini-tag">A3</span>
+          <span class="vmini-title">Inspector flotante por selección</span>
+        </div>
+        <div class="vmini-body" style="display: flex; gap: 6px; padding: 12px; position: relative;">
+          <div style="flex: 0 0 30%; display: flex; flex-direction: column; gap: 3px;">
+            <div style="background: var(--surface-2); border-radius: 4px; height: 12px;"></div>
+            <div style="background: var(--surface-2); border-radius: 4px; height: 12px;"></div>
+            <div style="background: var(--surface-2); border-radius: 4px; height: 12px;"></div>
+          </div>
+          <div style="flex: 1; background: var(--surface-2); border-radius: 5px; position: relative; min-height: 130px;">
+            <div style="position: absolute; left: 20%; top: 30%; width: 22%; height: 38%; background: #fff; border: 1.5px solid var(--green); border-radius: 2px;"></div>
+            <div style="position: absolute; left: 55%; top: 30%; width: 18%; height: 38%; background: #fff; border: 1.5px solid var(--green); border-radius: 2px;"></div>
+            <div style="position: absolute; right: 4%; top: 6%; width: 38%; background: var(--surface); border: 1.5px solid var(--green); border-radius: 6px; padding: 6px 8px; box-shadow: var(--shadow-md);">
+              <div style="font-size: 8px; font-weight: 700; color: var(--green); letter-spacing: 0.6px; margin-bottom: 3px;">V1 · INSPECTOR</div>
+              <div style="font-size: 8px; color: var(--ink-soft); margin-bottom: 2px;">σ = 4.1 N/mm²</div>
+              <div style="font-size: 8px; color: var(--ink-soft); margin-bottom: 2px;">w = L/420</div>
+              <div style="font-size: 8px; color: var(--ok); font-weight: 600;">✓ Cumple</div>
+            </div>
+            <div style="position: absolute; left: 26%; top: 18%; width: 12px; height: 1.5px; background: var(--green); transform: rotate(35deg); transform-origin: left;"></div>
+          </div>
+        </div>
+        <div class="vmini-foot"><strong>A3.</strong> Cada hueco tiene su ficha. Clic en una ventana → ves sus ratios. Clic fuera → desaparece. Más moderno, más "Figma".</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="eyebrow">Decisiones de diseño</div>
+    <h2 class="h-section">Qué probé al llevarlo a alta fidelidad</h2>
+    <p class="lede">Cuatro cosas que la wireframe en baja fidelidad no podía responder, y la versión alta ya responde.</p>
+    <div class="rationale-grid">
+      <div class="r-card">
+        <div class="ico">1</div>
+        <h4>El cálculo reactivo funciona</h4>
+        <p>En "Vacío" la tarjeta de resultado muestra un estado honesto (no calcula con datos incompletos). En "Típico" el % aparece sin pulsar botón. El "Calcular" solo es visible en vacío, como promesa de lo que viene.</p>
+      </div>
+      <div class="r-card">
+        <div class="ico">2</div>
+        <h4>El estado de cálculo se ve</h4>
+        <p>El badge de la cabecera cambia de <em>Borrador</em> → <em>Calculado</em> → <em>Apto / Apto al límite / No apto</em>. En el front actual era un "Visualizador 3D Activo" que no decía nada del trabajo.</p>
+      </div>
+      <div class="r-card">
+        <div class="ico">3</div>
+        <h4>El jerga CTE cabe, pero se gana el sitio</h4>
+        <p>"Ajustes avanzados" desplegado en la columna izquierda con sus 7 secciones de madera, zona eólica, aspereza y C<sub>pe,10</sub>. Solo se abre quien lo busca: el 80% de los predimensionados nunca lo abren.</p>
+      </div>
+      <div class="r-card">
+        <div class="ico">4</div>
+        <h4>El estado de alerta se lee al instante</h4>
+        <p>"Caso límite" muestra el panel con borde y badge en naranja, un dintel corto resaltado en el lienzo y la sección propuesta sugiere subir. El usuario sabe que algo pasa sin abrir un check list.</p>
+      </div>
+      <div class="r-card">
+        <div class="ico">5</div>
+        <h4>El veredicto es de una línea</h4>
+        <p>"Apto. La sección aguanta con margen. Puedes usar 90 × 140 mm en C24." — tres frases, no un informe. El "Ver detalles" lleva al modo técnico solo si el usuario quiere.</p>
+      </div>
+      <div class="r-card">
+        <div class="ico">6</div>
+        <h4>El 3D se invoca, no se impone</h4>
+        <p>El toggle 2D/3D vive en la barra del lienzo. Por defecto todo se piensa y se decide en 2D. El 3D entra cuando el cliente lo pide o cuando hay que explicar una duda concreta.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="eyebrow">Lo que necesito decidir contigo</div>
+    <h2 class="h-section">Preguntas abiertas antes de implementar</h2>
+    <p class="lede">Para pasar de esta exploración a un prototipo funcional hay que cerrar estas cuatro cosas. Si quieres, las respondo yo con una propuesta y tú corriges.</p>
+    <div class="q-list">
+      <div class="q-item">
+        <div class="n">1</div>
+        <div class="body">
+          <h5>¿Cajón inferior (A2) o panel lateral (A1)?</h5>
+          <p>Mi favorita es A2: el lienzo crece al abrir el avanzado y la columna de la izquierda queda limpia. A1 (panel lateral) es más conservadora. A3 (inspector flotante) es la más ambiciosa pero requiere más JS.</p>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="n">2</div>
+        <div class="body">
+          <h5>¿El cálculo es siempre en vivo o espera a "Calcular"?</h5>
+          <p>En el wireframe propuse cálculo en vivo con debounce. Eso requiere WebSocket o polling contra el backend de Python. Alternativa: el botón "Calcular" se mantiene visible y la actualización es explícita. ¿Cuál prefieres?</p>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="n">3</div>
+        <div class="body">
+          <h5>¿Qué hacemos con el visor 3D actual?</h5>
+          <p>El visor 3D del App.tsx es potente y ya funciona. Tres caminos: (a) conservarlo y añadir el toggle 2D/3D; (b) simplificarlo a una vista isométrica fija sin rotación; (c) reemplazarlo por una vista "explosion" automática que se actualiza con el cálculo.</p>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="n">4</div>
+        <div class="body">
+          <h5>¿Guardamos predimensionados como "Borradores"?</h5>
+          <p>El usuario suele hacer 3–4 variantes para comparar ("qué pasa si subo a 90×160", "qué pasa si quito la puerta"). ¿Persisto cada variante en localStorage, en backend con login, o de momento solo en sesión?</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer style="text-align:center; font-size:11px; color:var(--muted); margin-top:32px; padding-top:20px; border-top: 1px solid var(--border);">
+    Opción A · Alta fidelidad v0.2 · Paleta LignumTech · Predimensionador de Fachadas · 2026
+  </footer>
+
+</div>
+
+<script>
+  const tabs = document.querySelectorAll('#state-tabs .tab');
+  const panels = document.querySelectorAll('.state-panel');
+  const statePill = document.getElementById('art-state-pill');
+
+  const stateInfo = {
+    empty:    { label: 'Borrador',  cls: 'draft' },
+    typical:  { label: 'Apto · 67%', cls: 'ok' },
+    limit:    { label: 'Apto al límite · 92%', cls: 'warn' },
+    advanced: { label: 'Calculado', cls: 'calculated' }
+  };
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.state;
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      panels.forEach(p => p.classList.remove('active'));
+      const panel = document.querySelector(`.state-panel[data-state="${target}"]`);
+      if (panel) panel.classList.add('active');
+
+      const info = stateInfo[target];
+      if (statePill && info) {
+        statePill.className = 'state-pill ' + info.cls;
+        statePill.innerHTML = '<span class="dot"></span> ' + info.label;
+      }
+    });
+  });
+
+  const chips = document.querySelectorAll('#variation-chips .chip');
+  chips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      chips.forEach(c => c.style.background = '');
+      chips.forEach(c => c.style.color = '');
+      chips.forEach(c => c.style.borderColor = '');
+      chip.style.background = 'var(--green)';
+      chip.style.color = '#fff';
+      chip.style.borderColor = 'var(--green)';
+    });
+  });
+</script>
+</body>
+</html>

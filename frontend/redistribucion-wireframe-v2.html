@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Wireframe v2 · Predimensionador de Fachadas · LignumTech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #fcfcf9;
+    --surface:   #ffffff;
+    --surface-2: #f5f5f0;
+    --ink:       #1c261e;
+    --ink-soft:  #5e6660;
+    --muted:     #8a948d;
+    --border:    rgba(36, 64, 40, 0.10);
+    --border-2:  rgba(36, 64, 40, 0.20);
+    --green:     #244028;
+    --green-mid: #345b3e;
+    --green-soft: rgba(36, 64, 40, 0.06);
+    --wood:      #df9c2c;
+    --wood-dark: #b07920;
+    --wood-soft: rgba(223, 156, 44, 0.12);
+    --ok:        #15803d;
+    --ok-soft:   rgba(21, 128, 61, 0.10);
+    --warn:      #b45309;
+    --warn-soft: rgba(180, 83, 9, 0.10);
+    --bad:       #be123c;
+    --wire:      #cbd5e1;
+    --wire-soft: #e2e8f0;
+    --wire-fill: #f1f5f9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  .page { max-width: 1400px; margin: 0 auto; padding: 32px 40px 80px; }
+
+  header.lt-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 28px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand-mark { width: 44px; height: 44px; border-radius: 10px; background: var(--green); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 18px; letter-spacing: 0.5px; box-shadow: 0 2px 6px rgba(36, 64, 40, 0.18); }
+  .brand-mark span { color: var(--wood); }
+  .brand-text h1 { font-size: 18px; font-weight: 600; color: var(--green); letter-spacing: -0.3px; }
+  .brand-text p { font-size: 12px; color: var(--ink-soft); }
+  .doc-meta { display: flex; gap: 8px; align-items: center; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 500; background: var(--surface-2); color: var(--ink-soft); border: 1px solid var(--border); }
+  .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--wood); }
+  .pill.green { background: var(--green-soft); color: var(--green); border-color: rgba(36, 64, 40, 0.18); }
+  .pill.green .dot { background: var(--green); }
+
+  section.block { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 32px; margin-bottom: 28px; }
+  .eyebrow { font-size: 11px; letter-spacing: 1.4px; font-weight: 600; text-transform: uppercase; color: var(--wood-dark); margin-bottom: 8px; }
+  h2.section-title { font-size: 24px; font-weight: 600; color: var(--green); letter-spacing: -0.5px; margin-bottom: 8px; }
+  p.section-lede { color: var(--ink-soft); font-size: 14px; max-width: 780px; }
+
+  .changes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 22px; }
+  .change-card { background: var(--wire-fill); border: 1px solid var(--wire-soft); border-radius: 10px; padding: 18px; display: flex; gap: 14px; align-items: flex-start; }
+  .change-num { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--green); color: #fff; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+  .change-card h4 { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+  .change-card p { font-size: 13px; color: var(--ink-soft); }
+  .change-card .from-to { margin-top: 8px; font-size: 11px; color: var(--ink-soft); font-family: 'JetBrains Mono', monospace; padding: 5px 8px; background: var(--surface); border-radius: 4px; display: inline-block; }
+  .change-card .from-to em { font-style: normal; color: var(--wood-dark); font-weight: 600; }
+
+  .tabs { display: inline-flex; gap: 2px; padding: 4px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; margin: 18px 0 14px; }
+  .tab { padding: 7px 14px; font-size: 13px; font-weight: 500; color: var(--ink-soft); border-radius: 7px; cursor: pointer; user-select: none; transition: all 0.15s ease; }
+  .tab:hover { color: var(--ink); }
+  .tab.active { background: var(--surface); color: var(--green); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+
+  /* === Wireframe frame === */
+  .wf-frame { background: #fafaf6; border: 1px solid var(--border-2); border-radius: 12px; overflow: hidden; font-family: 'Outfit', sans-serif; }
+  .wf-topbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; background: var(--surface); border-bottom: 1px solid var(--border); gap: 12px; }
+  .wf-topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .wf-logo { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--green); flex-shrink: 0; }
+  .wf-logo-mark { width: 22px; height: 22px; border-radius: 5px; background: var(--green); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; }
+  .wf-logo-mark span { color: var(--wood); }
+  .wf-back { font-size: 13px; color: var(--ink-soft); cursor: pointer; flex-shrink: 0; }
+  .wf-back:hover { color: var(--green); }
+  .wf-project { font-size: 13px; color: var(--ink); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wf-project small { color: var(--muted); font-weight: 400; margin-left: 6px; }
+  .wf-topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .wf-status { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; font-size: 11px; font-weight: 600; border-radius: 999px; background: var(--wire-fill); color: var(--ink-soft); }
+  .wf-status .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+  .wf-status.draft { background: var(--surface-2); color: var(--ink-soft); }
+  .wf-status.draft .dot { background: var(--muted); }
+  .wf-status.ok { background: var(--ok-soft); color: var(--ok); }
+  .wf-status.ok .dot { background: var(--ok); }
+  .wf-status.warn { background: var(--warn-soft); color: var(--warn); }
+  .wf-status.warn .dot { background: var(--warn); }
+  .wf-cta { background: var(--green); color: #fff; font-size: 13px; font-weight: 600; padding: 8px 16px; border-radius: 8px; cursor: pointer; border: none; font-family: inherit; }
+  .wf-cta:hover { background: var(--green-mid); }
+  .wf-cta.outline { background: transparent; color: var(--green); border: 1px solid var(--border-2); }
+  .wf-cta.outline:hover { background: var(--green-soft); }
+
+  /* === Vista 1: 2 cols + drawer === */
+  .wf-2col { display: grid; grid-template-columns: 320px 1fr; min-height: 480px; }
+  .wf-left { background: var(--surface); border-right: 1px solid var(--border); padding: 18px; display: flex; flex-direction: column; gap: 20px; overflow-y: auto; }
+  .wf-canvas { background: #fafaf6; padding: 14px 20px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .wf-section { display: flex; flex-direction: column; gap: 8px; }
+  .wf-section-title { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--green); letter-spacing: 1.2px; text-transform: uppercase; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  .wf-section-title .count { font-size: 10px; color: var(--muted); background: var(--surface-2); border: 1px solid var(--border); padding: 1px 6px; border-radius: 4px; letter-spacing: 0.4px; font-weight: 600; }
+
+  .wf-field { display: flex; flex-direction: column; gap: 4px; }
+  .wf-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .wf-label { font-size: 11px; color: var(--ink-soft); font-weight: 500; }
+  .wf-input { background: var(--surface); border: 1px solid var(--border-2); border-radius: 7px; padding: 7px 10px; font-size: 13px; color: var(--ink); display: flex; align-items: center; justify-content: space-between; min-height: 34px; }
+  .wf-input.focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+  .wf-input .value { font-weight: 500; }
+  .wf-input .value.mono { font-family: 'JetBrains Mono', monospace; }
+  .wf-input .unit { color: var(--muted); font-size: 11px; margin-left: 4px; }
+  .wf-input.select::after { content: "▾"; color: var(--muted); font-size: 10px; margin-left: 6px; }
+
+  .wf-hueco-list { display: flex; flex-direction: column; gap: 6px; }
+  .wf-hueco { display: grid; grid-template-columns: 24px 1fr 18px; gap: 10px; align-items: center; padding: 9px 10px; background: var(--surface); border: 1px solid var(--border-2); border-radius: 8px; }
+  .wf-hueco.selected { border-color: var(--green); background: var(--green-soft); }
+  .wf-hueco .ico { width: 24px; height: 24px; border-radius: 5px; background: var(--green-soft); color: var(--green); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+  .wf-hueco.puerta .ico { background: var(--wood-soft); color: var(--wood-dark); }
+  .wf-hueco .body { min-width: 0; }
+  .wf-hueco .name { font-size: 12px; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+  .wf-hueco .name small { color: var(--ink-soft); font-weight: 400; font-size: 10px; text-transform: lowercase; }
+  .wf-hueco .dims { font-size: 10.5px; color: var(--ink-soft); font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+  .wf-hueco .del { color: var(--muted); font-size: 16px; cursor: pointer; line-height: 1; text-align: center; }
+  .wf-hueco .del:hover { color: var(--bad); }
+  .wf-hueco-add { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px; background: transparent; border: 1.5px dashed var(--border-2); border-radius: 8px; color: var(--ink-soft); font-size: 12px; font-weight: 500; cursor: pointer; font-family: inherit; }
+  .wf-hueco-add:hover { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+  .wf-hueco-add::before { content: "+"; font-size: 15px; font-weight: 400; line-height: 1; }
+
+  .wf-canvas-toolbar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; font-size: 11px; color: var(--ink-soft); }
+  .wf-canvas-toolbar .grp { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; background: var(--surface-2); border-radius: 5px; cursor: pointer; }
+  .wf-canvas-toolbar .grp:hover { background: var(--border); }
+  .wf-canvas-art { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 28px; display: flex; align-items: center; justify-content: center; min-height: 380px; }
+  .wf-canvas-footer { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--ink-soft); padding: 4px 8px 0; }
+  .wf-canvas-footer .stats { display: flex; gap: 14px; font-family: 'JetBrains Mono', monospace; }
+  .wf-canvas-footer .stats strong { color: var(--ink); font-weight: 600; }
+
+  .wf-panel { background: #fcfaf5; border: 2px solid var(--green); position: relative; box-shadow: 0 2px 8px rgba(36, 64, 40, 0.08); }
+  .wf-panel .grid-bg { position: absolute; inset: 0; background-image: linear-gradient(rgba(36,64,40,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(36,64,40,0.05) 1px, transparent 1px); background-size: 20px 20px; pointer-events: none; }
+  .wf-panel .dim-top { position: absolute; top: -22px; left: 0; right: 0; text-align: center; font-size: 11px; color: var(--ink-soft); font-family: 'JetBrains Mono', monospace; }
+  .wf-panel .dim-top::before { content: "← "; color: var(--muted); } .wf-panel .dim-top::after { content: " →"; color: var(--muted); }
+  .wf-panel .dim-right { position: absolute; right: -54px; top: 50%; transform: translateY(-50%) rotate(90deg); font-size: 11px; color: var(--ink-soft); font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
+  .wf-window { position: absolute; background: rgba(36, 64, 40, 0.06); border: 1.5px solid var(--green); display: flex; align-items: center; justify-content: center; flex-direction: column; }
+  .wf-window.selected { border-color: var(--wood); border-width: 2px; box-shadow: 0 0 0 3px var(--wood-soft); z-index: 2; }
+  .wf-window .label { font-size: 10px; font-weight: 700; color: var(--green); letter-spacing: 0.5px; }
+  .wf-window .dim { font-size: 9px; color: var(--ink-soft); font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+  .wf-window.wf-door { background: rgba(223, 156, 44, 0.10); border-color: var(--wood); }
+  .wf-window.wf-door .label { color: var(--wood-dark); }
+  .wf-panel .corner { position: absolute; width: 8px; height: 8px; background: var(--green); }
+  .wf-panel .corner.tl { top: -4px; left: -4px; } .wf-panel .corner.tr { top: -4px; right: -4px; }
+  .wf-panel .corner.bl { bottom: -4px; left: -4px; } .wf-panel .corner.br { bottom: -4px; right: -4px; }
+
+  /* === Drawer (A2) === */
+  .wf-drawer { border-top: 1px solid var(--border); background: var(--surface); }
+  .wf-drawer-handle { display: flex; align-items: center; justify-content: space-between; padding: 11px 18px; font-size: 12px; font-weight: 600; color: var(--green); cursor: pointer; user-select: none; }
+  .wf-drawer-handle .left { display: flex; align-items: center; gap: 8px; }
+  .wf-drawer-handle .arrow { color: var(--ink-soft); font-size: 10px; transition: transform 0.2s; display: inline-block; }
+  .wf-drawer-handle .right { font-size: 10px; color: var(--muted); font-weight: 500; }
+  .wf-drawer.open .wf-drawer-handle .arrow { transform: rotate(180deg); color: var(--green); }
+  .wf-drawer-content { display: none; padding: 4px 18px 18px; border-top: 1px dashed var(--border); }
+  .wf-drawer.open .wf-drawer-content { display: block; }
+  .wf-drawer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; padding-top: 14px; }
+  .wf-drawer-section { display: flex; flex-direction: column; gap: 4px; }
+  .wf-drawer-section .label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600; }
+
+  /* === Vista 2: Results === */
+  .wf-results { padding: 32px 40px 40px; background: #fafaf6; min-height: 540px; }
+  .wf-results-hero { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 24px; padding: 24px 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 24px; }
+  .wf-results-hero .badge { padding: 8px 16px; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; border-radius: 6px; }
+  .wf-results-hero.ok .badge { background: var(--ok); color: #fff; }
+  .wf-results-hero.warn .badge { background: var(--warn); color: #fff; }
+  .wf-results-hero .pct { font-size: 56px; font-weight: 700; line-height: 1; font-family: 'Outfit', sans-serif; letter-spacing: -1.5px; }
+  .wf-results-hero.ok .pct { color: var(--ok); }
+  .wf-results-hero.warn .pct { color: var(--warn); }
+  .wf-results-hero .pct small { font-size: 22px; color: var(--ink-soft); font-weight: 500; margin-left: 2px; }
+  .wf-results-hero .desc { font-size: 13px; color: var(--ink-soft); line-height: 1.5; }
+  .wf-results-hero .desc strong { color: var(--ink); }
+  .wf-results-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; }
+  .wf-results-col { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; }
+  .wf-results-col h3 { font-size: 12px; font-weight: 700; color: var(--green); letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 16px; }
+  .wf-elem-list { display: flex; flex-direction: column; gap: 12px; }
+  .wf-elem { display: grid; grid-template-columns: 110px 1fr 50px; align-items: center; gap: 12px; font-size: 13px; }
+  .wf-elem .name { color: var(--ink); font-weight: 500; }
+  .wf-elem .pct { text-align: right; font-family: 'JetBrains Mono', monospace; font-weight: 600; color: var(--ink); }
+  .wf-elem .pct.warn { color: var(--warn); }
+  .wf-bar { height: 8px; background: var(--wire-fill); border-radius: 4px; overflow: hidden; }
+  .wf-bar-fill { height: 100%; background: var(--ok); border-radius: 4px; }
+  .wf-bar-fill.warn { background: var(--warn); }
+  .wf-bar-fill.bad { background: var(--bad); }
+
+  .wf-summary-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .wf-summary-row:last-child { border-bottom: none; }
+  .wf-summary-row .k { color: var(--ink-soft); }
+  .wf-summary-row .v { color: var(--ink); font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+  .wf-hint { margin-top: 16px; padding: 12px 14px; background: var(--warn-soft); border: 1px solid rgba(180, 83, 9, 0.25); border-radius: 8px; font-size: 12px; color: var(--warn); line-height: 1.5; }
+  .wf-hint strong { color: var(--warn); }
+  .wf-next-steps { display: flex; flex-direction: column; gap: 6px; }
+  .wf-next-step { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; font-size: 13px; color: var(--ink); cursor: pointer; }
+  .wf-next-step::after { content: "→"; color: var(--green); margin-left: auto; font-weight: 600; }
+  .wf-next-step:hover { background: var(--green-soft); border-color: var(--green); }
+
+  /* === Annotations === */
+  .anno { position: relative; }
+  .anno-callout { position: absolute; background: var(--wood); color: #fff; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 3px; letter-spacing: 0.5px; text-transform: uppercase; z-index: 3; }
+
+  /* === Decisiones === */
+  .notes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; }
+  .note { background: var(--wire-fill); border: 1px solid var(--wire-soft); border-radius: 10px; padding: 18px; }
+  .note h4 { font-size: 14px; font-weight: 600; color: var(--green); margin-bottom: 6px; }
+  .note p { font-size: 13px; color: var(--ink-soft); }
+  .note p strong { color: var(--ink); font-weight: 600; }
+
+  .next-list { margin-top: 18px; padding-left: 22px; color: var(--ink-soft); font-size: 14px; line-height: 1.85; }
+  .next-list li::marker { color: var(--wood); font-weight: 700; }
+  .next-list strong { color: var(--ink); font-weight: 600; }
+
+  /* Legend */
+  .legend { display: flex; flex-wrap: wrap; gap: 12px 22px; margin: 18px 0 4px; padding: 12px 14px; background: var(--wire-fill); border-radius: 8px; font-size: 11px; color: var(--ink-soft); }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .legend-swatch { width: 14px; height: 14px; border-radius: 3px; }
+  .legend-swatch.s-work { background: var(--green); }
+  .legend-swatch.s-wood { background: var(--wood); }
+  .legend-swatch.s-ok { background: var(--ok); }
+  .legend-swatch.s-warn { background: var(--warn); }
+  .legend-swatch.s-bad { background: var(--bad); }
+  .legend-swatch.s-wire { background: var(--wire-soft); border: 1px dashed var(--border-2); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="lt-header">
+    <div class="brand">
+      <div class="brand-mark">L<span>·</span></div>
+      <div class="brand-text">
+        <h1>Wireframe v2 · Predimensionador de Fachadas</h1>
+        <p>LignumTech · Baja fidelidad · 2 columnas + cajón A2 + resultados aparte</p>
+      </div>
+    </div>
+    <div class="doc-meta">
+      <span class="pill"><span class="dot"></span> Iteración 2</span>
+      <span class="pill green"><span class="dot"></span> 4 cambios aplicados</span>
+    </div>
+  </header>
+
+  <!-- ==================== 1. CAMBIOS ==================== -->
+  <section class="block" data-od-id="cambios">
+    <div class="eyebrow">Cambios sobre v1</div>
+    <h2 class="section-title">4 ajustes aplicados a partir de tu feedback</h2>
+    <p class="section-lede">Tus cuatro comentarios reorganizan la jerarquía: el trabajo ocupa dos columnas holgadas, los detalles técnicos se pliegan en un cajón, y los resultados se leen a pantalla completo en una vista aparte.</p>
+    <div class="changes-grid">
+      <div class="change-card">
+        <div class="change-num">1</div>
+        <div>
+          <h4>De 3 columnas a 2 columnas</h4>
+          <p>La columna derecha de resultados se elimina del flujo principal. Ahora la entrada + canvas respiran, y los resultados se leen a pantalla completo al pulsar Calcular.</p>
+          <div class="from-to"><em>antes</em> 3 cols: izq + canvas + resultados · <em>ahora</em> 2 cols: izq + canvas | resultados aparte</div>
+        </div>
+      </div>
+      <div class="change-card">
+        <div class="change-num">2</div>
+        <div>
+          <h4>Cajón inferior (variante A2)</h4>
+          <p>Los detalles técnicos (CTE, madera, cargas) se pliegan en un cajón al pie del área de trabajo. Accesibles con un clic, no estorban las entradas principales.</p>
+          <div class="from-to"><em>estado</em> cerrado por defecto · expandible con un clic</div>
+        </div>
+      </div>
+      <div class="change-card">
+        <div class="change-num">3</div>
+        <div>
+          <h4>Cálculo manual con botón "Calcular"</h4>
+          <p>El cálculo se lanza a mano desde la barra superior, no se dispara automáticamente. El estado "Cálculo pendiente" es visible hasta que el usuario confirma.</p>
+          <div class="from-to"><em>antes</em> auto-cálculo en cada cambio · <em>ahora</em> cálculo al pulsar</div>
+        </div>
+      </div>
+      <div class="change-card">
+        <div class="change-num">4</div>
+        <div>
+          <h4>Huecos con formulario numérico</h4>
+          <p>Ventanas y puertas se introducen con campos type / W / H / X / Y. El canvas hace solo de vista previa, no de editor. Se acabó el drag/click ambiguo.</p>
+          <div class="from-to"><em>antes</em> drag/click sobre canvas · <em>ahora</em> type + W + H + X + Y en formulario</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. VISTA 1 ==================== -->
+  <section class="block" data-od-id="vista-trabajo">
+    <div class="eyebrow">Vista 1 · Trabajo</div>
+    <h2 class="section-title">Diseño del panel · 2 columnas + cajón</h2>
+    <p class="section-lede">Entradas a la izquierda, canvas con la fachada al centro, y cajón inferior para los detalles técnicos que se configuran una vez y se olvidan. El cálculo se lanza manualmente con un botón dedicado en la parte superior.</p>
+
+    <div class="tabs" id="tabs-trabajo" role="tablist">
+      <div class="tab active" data-state="cerrado" role="tab">Cajón cerrado</div>
+      <div class="tab" data-state="abierto" role="tab">Cajón abierto</div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><span class="legend-swatch s-work"></span> Marca verde LignumTech</div>
+      <div class="legend-item"><span class="legend-swatch s-wood"></span> Acento madera · foco / advertencia</div>
+      <div class="legend-item"><span class="legend-swatch s-wire"></span> Placeholder / wireframe</div>
+      <div class="legend-item"><span class="legend-swatch s-ok"></span> Estado válido</div>
+      <div class="legend-item"><span class="legend-swatch s-warn"></span> Aviso · revisar</div>
+    </div>
+
+    <div class="wf-frame" id="frame-trabajo" style="margin-top: 14px;">
+      <!-- Topbar -->
+      <div class="wf-topbar">
+        <div class="wf-topbar-left">
+          <div class="wf-logo">
+            <div class="wf-logo-mark">L<span>·</span></div>
+            <span>LignumTech</span>
+          </div>
+          <span class="wf-project">Fachada Norte · Vivienda unifamiliar<small>· Borrador</small></span>
+        </div>
+        <div class="wf-topbar-right">
+          <span class="wf-status draft" id="status-trabajo"><span class="dot"></span> Cálculo pendiente</span>
+          <button class="wf-cta" id="btn-calcular">Calcular →</button>
+        </div>
+      </div>
+
+      <!-- 2 cols -->
+      <div class="wf-2col">
+        <!-- LEFT: inputs -->
+        <aside class="wf-left">
+          <div class="wf-section">
+            <div class="wf-section-title">Panel</div>
+            <div class="wf-field-row">
+              <div class="wf-field">
+                <span class="wf-label">Ancho</span>
+                <div class="wf-input focus"><span class="value mono">5.20</span><span class="unit">m</span></div>
+              </div>
+              <div class="wf-field">
+                <span class="wf-label">Alto</span>
+                <div class="wf-input"><span class="value mono">2.80</span><span class="unit">m</span></div>
+              </div>
+            </div>
+            <div class="wf-field">
+              <span class="wf-label">Tipología</span>
+              <div class="wf-input select">Fachada ventilada con cámara</div>
+            </div>
+          </div>
+
+          <div class="wf-section">
+            <div class="wf-section-title">Ubicación</div>
+            <div class="wf-field">
+              <span class="wf-label">Tipo de edificio</span>
+              <div class="wf-input select">Residencial</div>
+            </div>
+            <div class="wf-field">
+              <span class="wf-label">Provincia</span>
+              <div class="wf-input select">Madrid</div>
+            </div>
+            <div class="wf-field">
+              <span class="wf-label">Altura sobre el suelo</span>
+              <div class="wf-input"><span class="value mono">9.0</span><span class="unit">m</span></div>
+            </div>
+          </div>
+
+          <div class="wf-section">
+            <div class="wf-section-title">Huecos <span class="count">3 definidos</span></div>
+            <div class="wf-hueco-list">
+              <div class="wf-hueco selected" data-id="V1">
+                <div class="ico">V</div>
+                <div class="body">
+                  <div class="name">V1 <small>ventana</small></div>
+                  <div class="dims">1.20 × 1.50 · X 1.40 · Y 1.00</div>
+                </div>
+                <div class="del" title="Eliminar">×</div>
+              </div>
+              <div class="wf-hueco" data-id="V2">
+                <div class="ico">V</div>
+                <div class="body">
+                  <div class="name">V2 <small>ventana</small></div>
+                  <div class="dims">1.20 × 1.50 · X 2.80 · Y 1.00</div>
+                </div>
+                <div class="del" title="Eliminar">×</div>
+              </div>
+              <div class="wf-hueco puerta" data-id="P1">
+                <div class="ico">P</div>
+                <div class="body">
+                  <div class="name">P1 <small>puerta</small></div>
+                  <div class="dims">0.90 × 2.10 · X 4.20 · Y 0.00</div>
+                </div>
+                <div class="del" title="Eliminar">×</div>
+              </div>
+              <button class="wf-hueco-add">Añadir hueco</button>
+            </div>
+            <div style="font-size: 10.5px; color: var(--muted); margin-top: 8px; padding: 6px 8px; background: var(--surface-2); border-radius: 4px; line-height: 1.5;">
+              Click en <strong style="color: var(--ink-soft);">Añadir hueco</strong> abre un modal con type / W / H / X / Y · valores por defecto: ventana 1.20×1.50 o puerta 0.90×2.10
+            </div>
+          </div>
+        </aside>
+
+        <!-- CENTER: canvas -->
+        <main class="wf-canvas">
+          <div class="wf-canvas-toolbar">
+            <span class="grp">↩ Zoom 100%</span>
+            <span class="grp">▦ Cuadrícula</span>
+            <span class="grp">Alzado frontal ▾</span>
+            <span style="margin-left: auto; color: var(--muted); font-size: 10px;">Vista previa · no editable · click = seleccionar</span>
+          </div>
+          <div class="wf-canvas-art">
+            <div class="wf-panel" style="width: 520px; height: 280px;">
+              <div class="grid-bg"></div>
+              <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+              <div class="dim-top">5.20 m</div>
+              <div class="dim-right">2.80 m</div>
+
+              <div class="wf-window selected" data-id="V1" style="left: 154px; top: 110px; width: 132px; height: 165px; cursor: pointer;">
+                <div class="label">V1</div>
+                <div class="dim">1.20 × 1.50</div>
+              </div>
+              <div class="wf-window" data-id="V2" style="left: 308px; top: 110px; width: 132px; height: 165px; cursor: pointer;">
+                <div class="label">V2</div>
+                <div class="dim">1.20 × 1.50</div>
+              </div>
+              <div class="wf-window wf-door" data-id="P1" style="left: 462px; top: 0; width: 99px; height: 231px; cursor: pointer;">
+                <div class="label">P1</div>
+                <div class="dim">0.90 × 2.10</div>
+              </div>
+            </div>
+          </div>
+          <div class="wf-canvas-footer">
+            <div class="stats">
+              <span>3 huecos</span>
+              <span>fachada <strong>14.56 m²</strong></span>
+              <span>huecos <strong>1.96 m²</strong> · 13.5%</span>
+            </div>
+            <span style="color: var(--wood-dark); font-weight: 600;">Cálculo pendiente</span>
+          </div>
+        </main>
+      </div>
+
+      <!-- Drawer (A2) -->
+      <div class="wf-drawer" id="drawer-trabajo">
+        <div class="wf-drawer-handle" id="drawer-handle">
+          <div class="left"><span class="arrow">▾</span> Detalles técnicos · cerrado por defecto</div>
+          <div class="right">Avanzado · opcional</div>
+        </div>
+        <div class="wf-drawer-content">
+          <div class="wf-drawer-grid">
+            <div class="wf-drawer-section">
+              <span class="label">Madera</span>
+              <div class="wf-input select">Laminada GL24h</div>
+            </div>
+            <div class="wf-drawer-section">
+              <span class="label">Cargas adicionales</span>
+              <div class="wf-input"><span class="value mono">100</span><span class="unit">kg/m²</span></div>
+            </div>
+            <div class="wf-drawer-section">
+              <span class="label">Zona eólica</span>
+              <div class="wf-input select">Zona A · auto (Madrid)</div>
+            </div>
+            <div class="wf-drawer-section">
+              <span class="label">Exposición</span>
+              <div class="wf-input select">Protegida</div>
+            </div>
+            <div class="wf-drawer-section">
+              <span class="label">Categoría de uso</span>
+              <div class="wf-input select">A · residencial</div>
+            </div>
+            <div class="wf-drawer-section">
+              <span class="label">Normativa</span>
+              <div class="wf-input select">CTE DB-SE-M</div>
+            </div>
+            <div class="wf-drawer-section">
+              <span class="label">Flecha admisible</span>
+              <div class="wf-input select">L / 300</div>
+            </div>
+            <div class="wf-drawer-section">
+              <span class="label">Clase de servicio</span>
+              <div class="wf-input select">2 · interior</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p style="margin-top: 14px; font-size: 12px; color: var(--ink-soft);">
+      <strong style="color: var(--ink);">Cómo se navega:</strong>
+      edita entradas / hueco → click en canvas solo <em>selecciona</em> el hueco correspondiente → pulsa <strong style="color: var(--green);">Calcular</strong> → saltas a la vista de resultados.
+    </p>
+  </section>
+
+  <!-- ==================== 3. VISTA 2 ==================== -->
+  <section class="block" data-od-id="vista-resultados">
+    <div class="eyebrow">Vista 2 · Resultado</div>
+    <h2 class="section-title">Pantalla de resultados · tras pulsar Calcular</h2>
+    <p class="section-lede">Al pulsar "Calcular" el usuario abandona la zona de edición y entra en una vista de lectura: estado global, piezas dimensionadas y madera recomendada, sin competir con las entradas.</p>
+
+    <div class="tabs" id="tabs-resultado" role="tablist">
+      <div class="tab active" data-state="valido" role="tab">Resultado válido</div>
+      <div class="tab" data-state="avisos" role="tab">Con avisos</div>
+    </div>
+
+    <div class="wf-frame" id="frame-resultado" style="margin-top: 14px;">
+      <div class="wf-topbar">
+        <div class="wf-topbar-left">
+          <div class="wf-back" id="btn-volver">← Volver al diseño</div>
+          <span class="wf-project">Resultados · Fachada Norte<small>· Calculado hace 2 s</small></span>
+        </div>
+        <div class="wf-topbar-right">
+          <span class="wf-status ok" id="status-resultado"><span class="dot"></span> Válido</span>
+          <button class="wf-cta outline">Exportar PDF</button>
+        </div>
+      </div>
+
+      <!-- State: Válido -->
+      <div class="wf-results" data-state="valido" id="results-valido">
+        <div class="wf-results-hero ok">
+          <span class="badge">✓ VÁLIDO</span>
+          <div class="pct">73<small>%</small></div>
+          <div class="desc"><strong>Aprovechamiento máximo del 73%.</strong> Cumple CTE DB-SE-M para todas las piezas. Estados Límite Último y de Servicio verificados para las hipótesis consideradas.</div>
+        </div>
+        <div class="wf-results-grid">
+          <div class="wf-results-col">
+            <h3>Piezas dimensionadas</h3>
+            <div class="wf-elem-list">
+              <div class="wf-elem">
+                <span class="name">Jamba</span>
+                <div class="wf-bar"><div class="wf-bar-fill" style="width: 45%;"></div></div>
+                <span class="pct">45%</span>
+              </div>
+              <div class="wf-elem">
+                <span class="name">Dintel</span>
+                <div class="wf-bar"><div class="wf-bar-fill" style="width: 73%;"></div></div>
+                <span class="pct">73%</span>
+              </div>
+              <div class="wf-elem">
+                <span class="name">Durmiente</span>
+                <div class="wf-bar"><div class="wf-bar-fill" style="width: 38%;"></div></div>
+                <span class="pct">38%</span>
+              </div>
+              <div class="wf-elem">
+                <span class="name">Testero</span>
+                <div class="wf-bar"><div class="wf-bar-fill" style="width: 22%;"></div></div>
+                <span class="pct">22%</span>
+              </div>
+              <div class="wf-elem">
+                <span class="name">Larguero</span>
+                <div class="wf-bar"><div class="wf-bar-fill" style="width: 51%;"></div></div>
+                <span class="pct">51%</span>
+              </div>
+              <div class="wf-elem">
+                <span class="name">Cortante</span>
+                <div class="wf-bar"><div class="wf-bar-fill" style="width: 30%;"></div></div>
+                <span class="pct">30%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="wf-results-col">
+            <h3>Madera recomendada</h3>
+            <div class="wf-summary-row">
+              <span class="k">Tipo</span>
+              <span class="v">GL24h</span>
+            </div>
+            <div class="wf-summary-row">
+              <span class="k">Secciones</span>
+              <span class="v">45×95 / 45×145 / 45×195</span>
+            </div>
+            <div class="wf-summary-row">
+              <span class="k">Madera total</span>
+              <span class="v">0.18 m³</span>
+            </div>
+            <div class="wf-summary-row">
+              <span class="k">Peso estimado</span>
+              <span class="v">94 kg</span>
+            </div>
+            <div class="wf-summary-row">
+              <span class="k">Tornillería</span>
+              <span class="v">42 uds · A2-70</span>
+            </div>
+
+            <h3 style="margin-top: 24px;">Próximos pasos</h3>
+            <div class="wf-next-steps">
+              <div class="wf-next-step">Ajustar parámetros de entrada</div>
+              <div class="wf-next-step">Ver informe estructural completo</div>
+              <div class="wf-next-step">Exportar para proyecto · PDF + DXF</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- State: Con avisos -->
+      <div class="wf-results" data-state="avisos" id="results-avisos" style="display: none;">
+        <div class="wf-results-hero warn">
+          <span class="badge">⚠ REVISAR</span>
+          <div class="pct">92<small>%</small></div>
+          <div class="desc"><strong>El dintel supera el 90% de aprovechamiento.</strong> Refuerza la sección o reduce la luz antes de aceptar el resultado. El resto de piezas cumple CTE DB-SE-M.</div>
+        </div>
+        <div class="wf-results-grid">
+          <div class="wf-results-col">
+            <h3>Piezas dimensionadas</h3>
+            <div class="wf-elem-list">
+              <div class="wf-elem">
+                <span class="name">Jamba</span>
+                <div class="wf-bar"><div class="wf-bar-fill" style="width: 62%;"></div></div>
+                <span class="pct">62%</span>
+              </div>
+              <div class="wf-elem">
+                <span class="name">Dintel</span>
+                <div class="wf-bar"><div class="wf-bar-fill warn" style="width: 92%;"></div></div>
+                <span class="pct warn">92%</span>
+              </div>
+              <div class="wf-elem">
+                <span class="name">Durmiente</span>
+                <div class="wf-bar"><div class="wf-bar-fill" style="width: 48%;"></div></div>
+                <span class="pct">48%</span>
+              </div>
+              <div class="wf-elem">
+                <span class="name">Testero</span>
+                <div class="wf-bar"><div class="wf-bar-fill" style="width: 30%;"></div></div>
+                <span class="pct">30%</span>
+              </div>
+              <div class="wf-elem">
+                <span class="name">Larguero</span>
+                <div class="wf-bar"><div class="wf-bar-fill" style="width: 58%;"></div></div>
+                <span class="pct">58%</span>
+              </div>
+              <div class="wf-elem">
+                <span class="name">Cortante</span>
+                <div class="wf-bar"><div class="wf-bar-fill" style="width: 36%;"></div></div>
+                <span class="pct">36%</span>
+              </div>
+            </div>
+            <div class="wf-hint">
+              <strong>Sugerencia automática:</strong> subir el dintel a 45×220 mm o reducir V1 a 1.00 m de ancho. El cálculo se relanza al modificar.
+            </div>
+          </div>
+
+          <div class="wf-results-col">
+            <h3>Madera recomendada</h3>
+            <div class="wf-summary-row">
+              <span class="k">Tipo</span>
+              <span class="v">GL28h</span>
+            </div>
+            <div class="wf-summary-row">
+              <span class="k">Secciones</span>
+              <span class="v">45×145 / 45×195 / 45×220</span>
+            </div>
+            <div class="wf-summary-row">
+              <span class="k">Madera total</span>
+              <span class="v">0.21 m³</span>
+            </div>
+            <div class="wf-summary-row">
+              <span class="k">Peso estimado</span>
+              <span class="v">110 kg</span>
+            </div>
+            <div class="wf-summary-row">
+              <span class="k">Tornillería</span>
+              <span class="v">48 uds · A2-70</span>
+            </div>
+
+            <h3 style="margin-top: 24px;">Próximos pasos</h3>
+            <div class="wf-next-steps">
+              <div class="wf-next-step">Ajustar tamaño de V1 (1.20 → 1.00 m)</div>
+              <div class="wf-next-step">Cambiar a madera superior (GL28h)</div>
+              <div class="wf-next-step">Ver el dintel detallado</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p style="margin-top: 14px; font-size: 12px; color: var(--ink-soft);">
+      <strong style="color: var(--ink);">Cómo se navega:</strong>
+      click en <strong style="color: var(--green);">Ajustar parámetros</strong> o <strong style="color: var(--green);">← Volver al diseño</strong> regresa a Vista 1 con los valores preservados.
+    </p>
+  </section>
+
+  <!-- ==================== 4. DECISIONES ==================== -->
+  <section class="block" data-od-id="decisiones">
+    <div class="eyebrow">Decisiones de diseño</div>
+    <h2 class="section-title">Por qué estos cambios</h2>
+    <p class="section-lede">Cada ajuste responde a un problema concreto que detectaste en la v1. Aquí está el razonamiento para que puedas ajustar lo que haga falta.</p>
+    <div class="notes-grid">
+      <div class="note">
+        <h4>1. Huecos con formulario, no drag/click</h4>
+        <p>El drag/click sobre canvas obliga a traducir medidas a pixels y vuelta atrás. Con formulario numérico el usuario <strong>teclea W / H / X / Y</strong> y ve el resultado renderizado. El canvas hace solo de vista previa, no de editor. Se acabó la ambigüedad del "¿este pixel era 1.20 o 1.25 m?".</p>
+      </div>
+      <div class="note">
+        <h4>2. Resultados en vista aparte</h4>
+        <p>En 3 columnas ninguna zona respira. La vista de resultados es de <strong>lectura, no de edición</strong>: merece pantalla completa. Navegación clara: trabajar → calcular → revisar → (volver si hace falta ajustar).</p>
+      </div>
+      <div class="note">
+        <h4>3. Cajón A2 al pie</h4>
+        <p>Los detalles técnicos (CTE, madera, cargas) se configuran una vez y se olvidan. Tenerlos siempre visibles en la columna izquierda <strong>compite con huecos y dimensiones del panel</strong>. El cajón los mantiene accesibles con un clic y los oculta el resto del tiempo.</p>
+      </div>
+      <div class="note">
+        <h4>4. Cálculo manual</h4>
+        <p>El auto-cálculo dispara el backend en cada cambio, costoso y ruidoso. Manual permite <strong>revisar huecos y validar entradas</strong> antes de lanzar. El estado "Cálculo pendiente" es visible hasta que el usuario confirma. El backend solo corre cuando hace falta.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. SIGUIENTES PASOS ==================== -->
+  <section class="block" data-od-id="siguientes-pasos">
+    <div class="eyebrow">Iteración 3 · Próximos pasos</div>
+    <h2 class="section-title">Qué validamos antes de implementar</h2>
+    <p class="section-lede">Antes de pasar a la maqueta funcional en React, estos puntos quedan abiertos para revisar contigo y con el equipo.</p>
+    <ol class="next-list">
+      <li>¿La columna izquierda con <strong>320 px</strong> es suficiente cuando hay 6-7 huecos, o necesita más ancho / un layout responsive?</li>
+      <li><strong>Modal de "Añadir hueco"</strong> con todos los campos visibles vs edición inline en cada tarjeta · ¿cuál se siente más rápida?</li>
+      <li><strong>Valores por defecto</strong> al añadir un hueco nuevo: ventana estándar 1.20×1.50, puerta 0.90×2.10, ¿OK o necesitas otro set típico?</li>
+      <li>Comportamiento del <strong>cálculo en curso</strong>: loading en el botón Calcular, ¿cancelable?, ¿cuánto tiempo estimado?</li>
+      <li>¿La <strong>exportación PDF / DXF</strong> debe estar disponible también desde la vista de trabajo, o solo desde resultados?</li>
+      <li>¿Queréis un <strong>catálogo de patrones típicos</strong> (1 ventana centrada, 2 ventanas simétricas, puerta + ventana) para acelerar la entrada de huecos?</li>
+      <li>¿El <strong>Volver al diseño</strong> preserva valores pero no cálculos previos, o mantiene también el último resultado visible para comparar?</li>
+    </ol>
+  </section>
+
+</div>
+
+<script>
+  (function () {
+    // Tab switching for Vista 1 (drawer state)
+    var t1Tabs = document.querySelectorAll('#tabs-trabajo .tab');
+    var drawer = document.getElementById('drawer-trabajo');
+    t1Tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        t1Tabs.forEach(function (t) { t.classList.remove('active'); });
+        tab.classList.add('active');
+        var state = tab.getAttribute('data-state');
+        if (state === 'abierto') drawer.classList.add('open');
+        else drawer.classList.remove('open');
+      });
+    });
+
+    // Tab switching for Vista 2 (result state)
+    var t2Tabs = document.querySelectorAll('#tabs-resultado .tab');
+    var rValido = document.getElementById('results-valido');
+    var rAvisos = document.getElementById('results-avisos');
+    var statusPill = document.getElementById('status-resultado');
+    t2Tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        t2Tabs.forEach(function (t) { t.classList.remove('active'); });
+        tab.classList.add('active');
+        var state = tab.getAttribute('data-state');
+        if (state === 'valido') {
+          rValido.style.display = 'block';
+          rAvisos.style.display = 'none';
+          statusPill.className = 'wf-status ok';
+          statusPill.innerHTML = '<span class="dot"></span> Válido';
+        } else {
+          rValido.style.display = 'none';
+          rAvisos.style.display = 'block';
+          statusPill.className = 'wf-status warn';
+          statusPill.innerHTML = '<span class="dot"></span> Revisar';
+        }
+      });
+    });
+
+    // Drawer handle click as alternative toggle
+    var drawerHandle = document.getElementById('drawer-handle');
+    drawerHandle.addEventListener('click', function () {
+      drawer.classList.toggle('open');
+      var isOpen = drawer.classList.contains('open');
+      t1Tabs.forEach(function (t) {
+        t.classList.remove('active');
+        if ((t.getAttribute('data-state') === 'abierto') === isOpen) t.classList.add('active');
+      });
+    });
+
+    // Sync selection between canvas windows and hueco list
+    var huecos = document.querySelectorAll('.wf-hueco');
+    var windows = document.querySelectorAll('.wf-window');
+    function selectById(id) {
+      huecos.forEach(function (h) {
+        h.classList.toggle('selected', h.getAttribute('data-id') === id);
+      });
+      windows.forEach(function (w) {
+        w.classList.toggle('selected', w.getAttribute('data-id') === id);
+      });
+    }
+    huecos.forEach(function (h) {
+      h.addEventListener('click', function (e) {
+        if (e.target.classList.contains('del')) return;
+        selectById(h.getAttribute('data-id'));
+      });
+    });
+    windows.forEach(function (w) {
+      w.addEventListener('click', function () {
+        selectById(w.getAttribute('data-id'));
+      });
+    });
+
+    // Visual feedback for "Calcular" (pretends to navigate)
+    var btnCalc = document.getElementById('btn-calcular');
+    btnCalc.addEventListener('click', function () {
+      btnCalc.textContent = 'Calculando...';
+      btnCalc.style.opacity = '0.7';
+      var status = document.getElementById('status-trabajo');
+      status.innerHTML = '<span class="dot"></span> Calculando...';
+      status.className = 'wf-status warn';
+      setTimeout(function () {
+        btnCalc.textContent = 'Calcular →';
+        btnCalc.style.opacity = '1';
+        status.innerHTML = '<span class="dot"></span> Cálculo pendiente';
+        status.className = 'wf-status draft';
+      }, 1400);
+    });
+  })();
+</script>
+</body>
+</html>

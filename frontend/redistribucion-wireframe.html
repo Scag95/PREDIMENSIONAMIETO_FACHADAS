@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Redistribución · Predimensionador de Fachadas · LignumTech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #fcfcf9;
+    --surface:   #ffffff;
+    --ink:       #1c261e;
+    --ink-soft:  #5e6660;
+    --muted:     #8a948d;
+    --border:    rgba(36, 64, 40, 0.10);
+    --border-strong: rgba(36, 64, 40, 0.20);
+    --green:     #244028;
+    --green-soft: rgba(36, 64, 40, 0.06);
+    --wood:      #df9c2c;
+    --wood-soft: rgba(223, 156, 44, 0.12);
+    --ok:        #15803d;
+    --warn:      #b45309;
+    --bad:       #be123c;
+    --wire:      #cbd5e1;
+    --wire-soft: #e2e8f0;
+    --wire-fill: #f1f5f9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--ink); font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; line-height: 1.5; }
+  .page { max-width: 1320px; margin: 0 auto; padding: 32px 40px 80px; }
+
+  /* ===== HEADER ===== */
+  header.lt-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 28px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand-mark { width: 44px; height: 44px; border-radius: 10px; background: var(--green); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 18px; letter-spacing: 0.5px; }
+  .brand-mark span { color: var(--wood); }
+  .brand-text h1 { font-size: 18px; font-weight: 600; color: var(--green); letter-spacing: -0.3px; }
+  .brand-text p { font-size: 12px; color: var(--ink-soft); }
+  .doc-meta { display: flex; gap: 8px; align-items: center; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 500; background: var(--wire-fill); color: var(--ink-soft); border: 1px solid var(--border); }
+  .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--wood); }
+  .pill.green { background: var(--green-soft); color: var(--green); border-color: rgba(36, 64, 40, 0.18); }
+  .pill.green .dot { background: var(--green); }
+
+  /* ===== SECTION SHELL ===== */
+  section.block { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 32px; margin-bottom: 28px; }
+  .eyebrow { font-size: 11px; letter-spacing: 1.4px; font-weight: 600; text-transform: uppercase; color: var(--wood); margin-bottom: 8px; }
+  h2.section-title { font-size: 24px; font-weight: 600; color: var(--green); letter-spacing: -0.5px; margin-bottom: 8px; }
+  p.section-lede { color: var(--ink-soft); font-size: 14px; max-width: 720px; }
+
+  /* ===== DIAGNOSIS ===== */
+  .diagnosis { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+  .diag-card { background: var(--wire-fill); border: 1px dashed var(--border-strong); border-radius: 12px; padding: 18px; }
+  .diag-card .num { display: inline-block; width: 26px; height: 26px; line-height: 26px; text-align: center; border-radius: 50%; background: var(--bad); color: #fff; font-size: 12px; font-weight: 700; margin-bottom: 10px; }
+  .diag-card h4 { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+  .diag-card p { font-size: 13px; color: var(--ink-soft); }
+  .diag-card .now { margin-top: 10px; font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+  .diag-card .fix { margin-top: 8px; font-size: 12px; color: var(--green); font-weight: 500; }
+  .diag-card .fix::before { content: "→ "; }
+
+  /* ===== OPTIONS ===== */
+  .options { display: grid; grid-template-columns: 1fr; gap: 24px; margin-top: 24px; }
+  .option { border: 1.5px solid var(--border); border-radius: 16px; overflow: hidden; background: var(--surface); }
+  .option.recommended { border-color: var(--green); box-shadow: 0 0 0 4px var(--green-soft); }
+  .option-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; border-bottom: 1px solid var(--border); background: var(--wire-fill); }
+  .option.recommended .option-head { background: var(--green-soft); }
+  .option-head .left { display: flex; align-items: center; gap: 12px; }
+  .option-tag { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; padding: 4px 10px; border-radius: 4px; text-transform: uppercase; background: var(--border-strong); color: var(--green); }
+  .option.recommended .option-tag { background: var(--green); color: #fff; }
+  .option-title { font-size: 17px; font-weight: 600; color: var(--ink); }
+  .option-sub { font-size: 12px; color: var(--ink-soft); }
+  .option-body { padding: 24px; }
+
+  /* ===== WIREFRAME TOKENS ===== */
+  .wf { font-family: 'Outfit', sans-serif; color: var(--muted); }
+  .wf-label { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .wf-box { background: var(--wire-fill); border: 1.5px dashed var(--border-strong); border-radius: 6px; display: flex; align-items: center; justify-content: center; color: var(--ink-soft); font-size: 12px; font-weight: 500; min-height: 32px; padding: 6px 10px; text-align: center; }
+  .wf-box.brand { background: var(--green-soft); border: 1.5px solid var(--green); color: var(--green); font-weight: 600; }
+  .wf-box.wood { background: var(--wood-soft); border: 1.5px solid var(--wood); color: #8a5a05; font-weight: 600; }
+  .wf-box.ok { background: rgba(21, 128, 61, 0.10); border: 1.5px solid var(--ok); color: var(--ok); font-weight: 600; }
+  .wf-box.input { background: #fff; border: 1px solid var(--border-strong); color: var(--ink-soft); justify-content: flex-start; }
+  .wf-box.btn { background: var(--green); border: 1.5px solid var(--green); color: #fff; font-weight: 600; }
+  .wf-box.btn.wood { background: var(--wood); border-color: var(--wood); color: #fff; }
+  .wf-line { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); }
+  .wf-line::before { content: ""; flex: 0 0 8px; height: 1px; background: var(--border-strong); }
+
+  /* ===== A · LAYOUT GRID ===== */
+  .a-frame { background: #f8faf8; border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .a-topbar { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #fff; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; }
+  .a-main { display: grid; grid-template-columns: 280px 1fr 300px; gap: 12px; }
+  .a-col { display: flex; flex-direction: column; gap: 10px; }
+  .a-col h5 { font-size: 11px; font-weight: 700; color: var(--green); letter-spacing: 1px; text-transform: uppercase; margin: 6px 4px; }
+  .a-canvas { background: #fff; border: 1px solid var(--border); border-radius: 8px; min-height: 420px; padding: 16px; display: flex; flex-direction: column; }
+  .a-canvas-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .a-canvas-toolbar { display: flex; gap: 6px; }
+  .a-canvas-art { flex: 1; background: var(--wire-fill); border: 1.5px dashed var(--border-strong); border-radius: 6px; position: relative; overflow: hidden; }
+  .a-panel-rect { position: absolute; left: 12%; right: 12%; top: 14%; bottom: 14%; background: rgba(223, 156, 44, 0.10); border: 2px solid var(--wood); border-radius: 3px; }
+  .a-window { position: absolute; background: rgba(36, 64, 40, 0.08); border: 1.5px solid var(--green); border-radius: 2px; display: flex; align-items: center; justify-content: center; color: var(--green); font-size: 10px; font-weight: 600; }
+  .a-window.w1 { left: 22%; top: 35%; width: 18%; height: 32%; }
+  .a-window.w2 { left: 56%; top: 35%; width: 16%; height: 32%; }
+  .a-stud { position: absolute; top: 12%; bottom: 12%; width: 3px; background: var(--wood); border-radius: 1px; }
+  .a-stud.s1 { left: 18%; } .a-stud.s2 { left: 28%; } .a-stud.s3 { left: 38%; } .a-stud.s4 { left: 47%; } .a-stud.s5 { left: 64%; } .a-stud.s6 { left: 74%; } .a-stud.s7 { left: 84%; }
+  .a-rail-h { position: absolute; left: 6%; right: 6%; height: 3px; background: var(--wood); border-radius: 1px; }
+  .a-rail-h.top { top: 12%; } .a-rail-h.bot { bottom: 12%; }
+  .a-anno { position: absolute; background: var(--green); color: #fff; font-size: 9px; font-weight: 600; padding: 3px 6px; border-radius: 3px; white-space: nowrap; }
+
+  .a-result { display: flex; flex-direction: column; gap: 10px; }
+  .a-status-card { background: rgba(21, 128, 61, 0.08); border: 1.5px solid var(--ok); border-radius: 8px; padding: 14px; text-align: center; }
+  .a-status-card .badge { display: inline-block; background: var(--ok); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 1px; padding: 4px 10px; border-radius: 4px; margin-bottom: 6px; }
+  .a-status-card .pct { font-size: 32px; font-weight: 700; color: var(--ok); line-height: 1; }
+  .a-status-card .pct small { font-size: 14px; color: var(--ink-soft); font-weight: 500; }
+  .a-status-card .desc { font-size: 12px; color: var(--ink-soft); margin-top: 6px; }
+  .a-kv { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .a-kv .k { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .a-kv .v { font-size: 16px; font-weight: 600; color: var(--ink); margin-top: 2px; }
+  .a-kv .v small { font-size: 11px; color: var(--ink-soft); font-weight: 500; margin-left: 4px; }
+  .a-stack { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .a-stack .row { display: flex; justify-content: space-between; font-size: 12px; padding: 3px 0; color: var(--ink-soft); }
+  .a-stack .row strong { color: var(--ink); }
+
+  .a-adv { background: var(--wire-fill); border: 1px dashed var(--border-strong); border-radius: 8px; padding: 10px 12px; font-size: 12px; color: var(--ink-soft); display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .a-adv::before { content: "▸"; color: var(--green); font-weight: 700; }
+
+  /* ===== B · WIZARD ===== */
+  .b-frame { background: #f8faf8; border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .b-stepper { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 16px; }
+  .b-step { display: flex; align-items: center; gap: 8px; }
+  .b-step .n { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; background: #fff; border: 1.5px solid var(--border-strong); color: var(--muted); }
+  .b-step.active .n { background: var(--green); border-color: var(--green); color: #fff; }
+  .b-step.done .n { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .b-step .l { font-size: 12px; font-weight: 500; color: var(--muted); }
+  .b-step.active .l { color: var(--green); font-weight: 600; }
+  .b-step.done .l { color: var(--ink); }
+  .b-line { flex: 0 0 50px; height: 1px; background: var(--border-strong); }
+  .b-stage { background: #fff; border: 1px solid var(--border); border-radius: 8px; min-height: 360px; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .b-stage-title { font-size: 18px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+  .b-stage-sub { font-size: 13px; color: var(--ink-soft); margin-bottom: 20px; text-align: center; max-width: 480px; }
+  .b-stage-content { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 580px; }
+  .b-input { background: var(--wire-fill); border: 1.5px dashed var(--border-strong); border-radius: 6px; padding: 12px; }
+  .b-input .l { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .b-input .v { font-size: 22px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+  .b-actions { display: flex; justify-content: space-between; margin-top: 18px; }
+  .b-progress { margin-top: 14px; height: 4px; background: var(--wire-fill); border-radius: 2px; overflow: hidden; }
+  .b-progress .bar { width: 33%; height: 100%; background: var(--green); border-radius: 2px; }
+
+  /* ===== C · TABS ===== */
+  .c-frame { background: #f8faf8; border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .c-tabs { display: flex; gap: 0; border-bottom: 1.5px solid var(--border); margin-bottom: 14px; }
+  .c-tab { padding: 10px 22px; font-size: 13px; font-weight: 600; color: var(--ink-soft); border-bottom: 2px solid transparent; margin-bottom: -1.5px; }
+  .c-tab.active { color: var(--green); border-bottom-color: var(--green); }
+  .c-stage { display: grid; grid-template-columns: 320px 1fr; gap: 12px; }
+  .c-side { display: flex; flex-direction: column; gap: 8px; }
+  .c-side .group { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+  .c-side .group h6 { font-size: 11px; font-weight: 700; color: var(--green); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+  .c-main { background: #fff; border: 1px solid var(--border); border-radius: 8px; min-height: 380px; padding: 16px; }
+
+  /* ===== PROS / CONS ===== */
+  .proscons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .pc { background: var(--wire-fill); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+  .pc h6 { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 6px; }
+  .pc.ok h6 { color: var(--ok); }
+  .pc.bad h6 { color: var(--bad); }
+  .pc ul { list-style: none; font-size: 12px; color: var(--ink-soft); }
+  .pc li { padding: 3px 0; }
+  .pc li::before { content: "• "; color: var(--muted); }
+
+  /* ===== COMPARISON TABLE ===== */
+  .compare-wrap { overflow-x: auto; margin-top: 18px; }
+  table.compare { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.compare th, table.compare td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+  table.compare th { background: var(--wire-fill); color: var(--green); font-weight: 600; font-size: 12px; letter-spacing: 0.5px; }
+  table.compare tr:last-child td { border-bottom: none; }
+  table.compare td.center { text-align: center; }
+  .check { color: var(--ok); font-weight: 700; }
+  .dash { color: var(--muted); }
+  .x { color: var(--bad); font-weight: 700; }
+
+  /* ===== PRINCIPLES ===== */
+  .principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+  .principle { background: var(--wire-fill); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+  .principle .ico { width: 36px; height: 36px; border-radius: 8px; background: var(--green-soft); color: var(--green); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; margin-bottom: 12px; }
+  .principle h4 { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+  .principle p { font-size: 12px; color: var(--ink-soft); }
+
+  /* ===== ANNOTATIONS ===== */
+  .annotations { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+  .ann { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; background: var(--green-soft); border-left: 3px solid var(--green); border-radius: 0 8px 8px 0; }
+  .ann .tag { font-size: 10px; font-weight: 700; letter-spacing: 1px; padding: 3px 8px; border-radius: 4px; background: var(--green); color: #fff; flex-shrink: 0; }
+  .ann p { font-size: 12px; color: var(--ink); }
+  .ann p strong { color: var(--green); }
+
+  /* ===== ANNOTATED CANVAS CALLOUTS ===== */
+  .a-canvas-callouts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .callout { background: var(--green-soft); color: var(--green); font-size: 10px; font-weight: 600; padding: 4px 8px; border-radius: 4px; }
+
+  /* ===== LEGEND ===== */
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 11px; color: var(--ink-soft); }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+  .legend i.l-green { background: var(--green); }
+  .legend i.l-wood { background: var(--wood); }
+  .legend i.l-wire { background: var(--wire-fill); border: 1.5px dashed var(--border-strong); }
+
+  /* ===== NEXT STEPS ===== */
+  .next { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+  .next-item { display: flex; gap: 12px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+  .next-item .n { width: 28px; height: 28px; border-radius: 50%; background: var(--green); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+  .next-item h5 { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+  .next-item p { font-size: 12px; color: var(--ink-soft); }
+
+  /* responsive */
+  @media (max-width: 1100px) {
+    .principles, .diagnosis, .proscons { grid-template-columns: 1fr; }
+    .a-main { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ============ HEADER ============ -->
+  <header class="lt-header">
+    <div class="brand">
+      <div class="brand-mark">L<span>·</span>T</div>
+      <div class="brand-text">
+        <h1>Predimensionador de Fachadas</h1>
+        <p>Propuesta de redistribución · wireframe baja fidelidad</p>
+      </div>
+    </div>
+    <div class="doc-meta">
+      <span class="pill"><span class="dot"></span>Wireframe v0.1</span>
+      <span class="pill green"><span class="dot"></span>Diseño LignumTech</span>
+    </div>
+  </header>
+
+  <!-- ============ 00 · DIAGNOSIS ============ -->
+  <section class="block">
+    <div class="eyebrow">00 · Diagnóstico</div>
+    <h2 class="section-title">El front actual pide demasiado al usuario</h2>
+    <p class="section-lede">Antes de redistribuir, conviene ver qué se está cargando en la sesión. Estos son los seis bloqueos principales que detecté al leer el <code>App.tsx</code>:</p>
+
+    <div class="diagnosis">
+      <div class="diag-card">
+        <span class="num">1</span>
+        <h4>Cinco pestañas laterales</h4>
+        <p>Geometría, Secciones, Cargas, Resultados, Ajustes. El usuario tiene que navegar para ver el resultado del cálculo.</p>
+        <div class="now">— Ahora: 5 vistas separadas, contexto se pierde al cambiar.</div>
+        <div class="fix">Una sola pantalla con resultado siempre visible.</div>
+      </div>
+      <div class="diag-card">
+        <span class="num">2</span>
+        <h4>Siete secciones manuales de madera</h4>
+        <p>Durmiente, Testero, Largo, Corto, Jamba, Dintel y Alfeizar: cada una con b, h, clase resistente y "doble". Exige conocimiento estructural.</p>
+        <div class="now">— Ahora: 14 inputs técnicos por sección × 7.</div>
+        <div class="fix">Asistente propone 1–2 secciones y el usuario acepta o afina.</div>
+      </div>
+      <div class="diag-card">
+        <span class="num">3</span>
+        <h4>Parámetros CTE de viento</h4>
+        <p>Zona eólica (A/B/C), aspereza (I–V), Cpe,10, altura total, altura de panel, altura de piso. Jerga normativa que el cliente no maneja.</p>
+        <div class="now">— Ahora: 6 selects/inputs con jerga CTE.</div>
+        <div class="fix">Ciudad + número de plantas; el backend resuelve el viento.</div>
+      </div>
+      <div class="diag-card">
+        <span class="num">4</span>
+        <h4>Visor 3D por defecto</h4>
+        <p>Isométrico con rotación libre, zoom, pan, piezas con sombreado, mini-visor, modo sólido/wireframe. Potente pero distrae del "qué sección necesito".</p>
+        <div class="now">— Ahora: 3D es la vista principal, ocupa 60% del espacio.</div>
+        <div class="fix">2D editable por defecto; 3D bajo demanda en un toggle.</div>
+      </div>
+      <div class="diag-card">
+        <span class="num">5</span>
+        <h4>Resultados en ratios y kN/m²</h4>
+        <p>Aprovechamiento 0.87, q<sub>e</sub>, p<sub>w</sub>, deformada, momentos My, cortantes Vz, diagramas por montante. Es un informe, no una respuesta.</p>
+        <div class="now">— Ahora: 5 cards de checks + 4 diagramas SVG.</div>
+        <div class="fix">Veredicto en una línea + sección propuesta; detalles en modal.</div>
+      </div>
+      <div class="diag-card">
+        <span class="num">6</span>
+        <h4>Estado siempre es "Visualizador 3D Activo"</h4>
+        <p>El badge del header refleja una capacidad, no un estado de trabajo. No informa si el panel está validado, calculado, o pendiente.</p>
+        <div class="now">— Ahora: badge estático "Visualizador 3D Activo".</div>
+        <div class="fix">Estado real: Borrador · Calculado · Cumple · No cumple.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 01 · PRINCIPLES ============ -->
+  <section class="block">
+    <div class="eyebrow">01 · Principios de la redistribución</div>
+    <h2 class="section-title">De "modelador avanzado" a "predimensionador rápido"</h2>
+    <p class="section-lede">Tres principios rectores. Si una propuesta los incumple, se descarta.</p>
+
+    <div class="principles">
+      <div class="principle">
+        <div class="ico">1</div>
+        <h4>Mostrar el resultado, no el cálculo</h4>
+        <p>El usuario quiere una sección y un veredicto. La jerga técnica (kN/m², Cpe, ratios) queda en un panel plegable "Detalles de cálculo".</p>
+      </div>
+      <div class="principle">
+        <div class="ico">2</div>
+        <h4>El lienzo se edita a sí mismo</h4>
+        <p>Los huecos se arrastran y redimensionan directamente en el canvas 2D. Formularios con X/Y/W/H desaparecen. Lo que ves es lo que entra al solver.</p>
+      </div>
+      <div class="principle">
+        <div class="ico">3</div>
+        <h4>Avanzado existe, pero no estorba</h4>
+        <p>Las 7 secciones de madera y los parámetros CTE viven detrás de un "Ajustes avanzados". El 80% de los pre-dimensionamientos nunca los necesita.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 · THREE OPTIONS ============ -->
+  <section class="block">
+    <div class="eyebrow">02 · Tres distribuciones a evaluar</div>
+    <h2 class="section-title">A · Pantalla única (recomendada) · B · Asistente · C · Pestañas reducidas</h2>
+    <p class="section-lede">Las tres parten de los principios anteriores. El wireframe de la opción A es el más detallado porque es la recomendada.</p>
+
+    <div class="options">
+
+      <!-- ============ OPCIÓN A ============ -->
+      <div class="option recommended" id="opcion-a">
+        <div class="option-head">
+          <div class="left">
+            <span class="option-tag">Recomendada</span>
+            <div>
+              <div class="option-title">Opción A — Pantalla única en 3 columnas</div>
+              <div class="option-sub">Entradas a la izquierda · Canvas editable al centro · Resultado en lenguaje plano a la derecha</div>
+            </div>
+          </div>
+        </div>
+        <div class="option-body">
+
+          <div class="a-frame">
+            <div class="a-topbar">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div class="wf-box brand" style="min-width:auto; padding: 6px 10px;">LignumTech</div>
+                <span style="font-size:13px; font-weight:600; color: var(--ink);">Predimensionador</span>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <span class="pill"><span class="dot"></span>Borrador</span>
+                <span class="pill green"><span class="dot"></span>● Conectado</span>
+              </div>
+            </div>
+
+            <div class="a-main">
+              <!-- COL 1: INPUTS -->
+              <div class="a-col">
+                <h5>Entrada</h5>
+
+                <div class="wf-label">Panel</div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                  <div class="wf-box input" style="justify-content: space-between;"><span>Ancho</span><strong style="color:var(--ink)">5.0 m</strong></div>
+                  <div class="wf-box input" style="justify-content: space-between;"><span>Alto</span><strong style="color:var(--ink)">3.0 m</strong></div>
+                </div>
+
+                <div class="wf-label" style="margin-top: 4px;">Huecos</div>
+                <div class="wf-box input" style="justify-content: space-between;"><span>↳ 2 ventanas, 0 puertas</span><strong style="color:var(--green)">+ Añadir</strong></div>
+
+                <div class="wf-label" style="margin-top: 4px;">Contexto</div>
+                <div class="wf-box input" style="justify-content: space-between;"><span>Ciudad</span><strong style="color:var(--ink)">Madrid ▾</strong></div>
+                <div class="wf-box input" style="justify-content: space-between;"><span>Nº de plantas</span><strong style="color:var(--ink)">3 ▾</strong></div>
+
+                <div class="a-adv">Ajustes avanzados (7 secciones, CTE)</div>
+
+                <div class="wf-box btn wood" style="margin-top: 6px;">Calcular predimensionamiento</div>
+              </div>
+
+              <!-- COL 2: CANVAS -->
+              <div class="a-canvas">
+                <div class="a-canvas-head">
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="font-size:12px; font-weight:600; color:var(--ink);">Vista del panel</span>
+                    <span style="font-size:11px; color:var(--muted);">5.00 × 3.00 m</span>
+                  </div>
+                  <div class="a-canvas-toolbar">
+                    <div class="wf-box" style="padding: 4px 10px; min-height: 24px; font-size: 11px;">2D</div>
+                    <div class="wf-box input" style="padding: 4px 10px; min-height: 24px; font-size: 11px; color: var(--muted);">3D</div>
+                    <div class="wf-box input" style="padding: 4px 10px; min-height: 24px; font-size: 11px; color: var(--muted);">↻</div>
+                  </div>
+                </div>
+
+                <div class="a-canvas-art">
+                  <div class="a-rail-h top"></div>
+                  <div class="a-rail-h bot"></div>
+                  <div class="a-stud s1"></div><div class="a-stud s2"></div><div class="a-stud s3"></div>
+                  <div class="a-stud s4"></div><div class="a-stud s5"></div><div class="a-stud s6"></div><div class="a-stud s7"></div>
+                  <div class="a-panel-rect"></div>
+                  <div class="a-window w1">↕ arr.</div>
+                  <div class="a-window w2">↔ arr.</div>
+                  <div class="a-anno" style="left: 22%; top: 6%;">Arrastrar para colocar</div>
+                </div>
+
+                <div class="a-canvas-callouts">
+                  <span class="callout">Drag-and-drop de huecos</span>
+                  <span class="callout">Snap a 50 mm</span>
+                  <span class="callout">Validación en vivo</span>
+                  <span class="callout">Toggle 2D/3D</span>
+                </div>
+              </div>
+
+              <!-- COL 3: RESULT -->
+              <div class="a-col">
+                <h5>Resultado</h5>
+
+                <div class="a-status-card">
+                  <div class="badge">APTO</div>
+                  <div class="pct">87<small>%</small></div>
+                  <div class="desc">Aprovechamiento del montante crítico</div>
+                </div>
+
+                <div class="a-kv">
+                  <div class="k">Sección propuesta</div>
+                  <div class="v">90 × 140<small>mm · C24</small></div>
+                </div>
+
+                <div class="a-kv">
+                  <div class="k">Separación montantes</div>
+                  <div class="v">600<small>mm máx.</small></div>
+                </div>
+
+                <div class="a-stack">
+                  <div style="font-size:10px; letter-spacing:1px; text-transform:uppercase; color:var(--muted); font-weight:600; margin-bottom:6px;">Resumen</div>
+                  <div class="row"><span>Montantes largos</span><strong>5</strong></div>
+                  <div class="row"><span>Montantes cortos</span><strong>4</strong></div>
+                  <div class="row"><span>Dinteles</span><strong>2</strong></div>
+                  <div class="row"><span>Alfeizares</span><strong>2</strong></div>
+                </div>
+
+                <div class="wf-box" style="border-style: solid; border-color: var(--green); color: var(--green); font-weight: 600; min-height: 28px; font-size: 12px;">Ver detalles ▸</div>
+              </div>
+            </div>
+
+            <div class="legend">
+              <span><i class="l-wood"></i>Madera (líneas estructurales)</span>
+              <span><i class="l-green"></i>Selección / foco / estado</span>
+              <span><i class="l-wire"></i>Wireframe (placeholder)</span>
+            </div>
+          </div>
+
+          <div class="annotations">
+            <div class="ann"><span class="tag">FLUJO</span><p><strong>1 entrada, 0 navegación.</strong> El usuario ajusta inputs a la izquierda y el resultado cambia en vivo a la derecha, sin pulsar "Calcular" en un primer momento (cálculo reactivo con debounce).</p></div>
+            <div class="ann"><span class="tag">EDIT</span><p><strong>Canvas como formulario.</strong> Cada hueco es un rectángulo arrastrable y redimensionable con handles. Doble click sobre el panel para añadir uno nuevo; tecla <code>Supr</code> para eliminar.</p></div>
+            <div class="ann"><span class="tag">AVANZADO</span><p><strong>"Ajustes avanzados" plegable</strong> en la columna izquierda contiene las 7 secciones manuales y los parámetros CTE. La mayor parte de los pre-dimensionamientos se resuelven sin abrirlo.</p></div>
+            <div class="ann"><span class="tag">RESULTADO</span><p><strong>Veredicto primero, detalles después.</strong> APTO/NO APTO con % + sección propuesta (no ratios en N/mm²). "Ver detalles" abre un panel lateral con los 5 checks y los diagramas existentes.</p></div>
+          </div>
+
+          <div class="proscons">
+            <div class="pc ok">
+              <h6>A favor</h6>
+              <ul>
+                <li>Resultado siempre visible mientras se ajusta.</li>
+                <li>Sin jerga: ciudad, plantas, sección, separación.</li>
+                <li>Canvas editable reduce 14 inputs a 0.</li>
+                <li>3D disponible pero no protagonista.</li>
+              </ul>
+            </div>
+            <div class="pc bad">
+              <h6>En contra</h6>
+              <ul>
+                <li>Tres columnas exigen ≥1280 px (laptop estándar).</li>
+                <li>El canvas arrastrable requiere JS de snapping y validación.</li>
+                <li>Si la pantalla se reduce, se apila vertical → vuelve a scroll largo.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ OPCIÓN B ============ -->
+      <div class="option" id="opcion-b">
+        <div class="option-head">
+          <div class="left">
+            <span class="option-tag">Alternativa</span>
+            <div>
+              <div class="option-title">Opción B — Asistente de 3 pasos</div>
+              <div class="option-sub">Geometría → Contexto → Resultado · paso a paso, sin mostrar todo a la vez</div>
+            </div>
+          </div>
+        </div>
+        <div class="option-body">
+
+          <div class="b-frame">
+            <div class="b-stepper">
+              <div class="b-step done"><div class="n">1</div><div class="l">Geometría</div></div>
+              <div class="b-line"></div>
+              <div class="b-step active"><div class="n">2</div><div class="l">Contexto</div></div>
+              <div class="b-line"></div>
+              <div class="b-step"><div class="n">3</div><div class="l">Resultado</div></div>
+            </div>
+
+            <div class="b-stage">
+              <div class="b-stage-title">¿Dónde se va a montar?</div>
+              <div class="b-stage-sub">Esto determina la zona de viento y el entorno según el CTE DB-SE-AE. Solo necesitas el municipio y el número de plantas del edificio.</div>
+
+              <div class="b-stage-content">
+                <div class="b-input">
+                  <div class="l">Municipio / Ciudad</div>
+                  <div class="v">Madrid</div>
+                </div>
+                <div class="b-input">
+                  <div class="l">Nº de plantas</div>
+                  <div class="v">3</div>
+                </div>
+                <div class="b-input">
+                  <div class="l">Zona eólica (auto)</div>
+                  <div class="v" style="color: var(--green);">A</div>
+                </div>
+                <div class="b-input">
+                  <div class="l">Entorno (auto)</div>
+                  <div class="v" style="color: var(--green);">Urbano</div>
+                </div>
+              </div>
+
+              <div class="b-actions">
+                <div class="wf-box input" style="min-width:120px;">← Atrás</div>
+                <div class="wf-box btn" style="min-width:120px;">Continuar →</div>
+              </div>
+
+              <div class="b-progress"><div class="bar"></div></div>
+            </div>
+          </div>
+
+          <div class="annotations">
+            <div class="ann"><span class="tag">FLUJO</span><p><strong>Un dato por pantalla.</strong> El usuario nunca ve los parámetros CTE: el backend traduce "Madrid" → "Zona A, entorno IV" automáticamente.</p></div>
+            <div class="ann"><span class="tag">RITMO</span><p><strong>Progreso visible</strong> con barra inferior. Sabe cuántos pasos le quedan. La sensación es "formulario guiado", no "app densa".</p></div>
+          </div>
+
+          <div class="proscons">
+            <div class="pc ok">
+              <h6>A favor</h6>
+              <ul>
+                <li>Ideal para usuarios que ejecutan el flujo una sola vez.</li>
+                <li>Cero distracción: solo lo que toca responder.</li>
+                <li>Escala bien a móvil (un paso por pantalla).</li>
+              </ul>
+            </div>
+            <div class="pc bad">
+              <h6>En contra</h6>
+              <ul>
+                <li>Iterar es lento: para cambiar un hueco hay que ir al paso 1.</li>
+                <li>El resultado no se ve hasta el paso 3 — no hay反馈 en vivo.</li>
+                <li>Se siente "formulario de Hacienda" si se abusa del paso a paso.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ OPCIÓN C ============ -->
+      <div class="option" id="opcion-c">
+        <div class="option-head">
+          <div class="left">
+            <span class="option-tag">Conservadora</span>
+            <div>
+              <div class="option-title">Opción C — Dos pestañas (Entrada / Resultado)</div>
+              <div class="option-sub">Mantenemos el esquema de pestañas, pero de 5 bajamos a 2</div>
+            </div>
+          </div>
+        </div>
+        <div class="option-body">
+
+          <div class="c-frame">
+            <div class="c-tabs">
+              <div class="c-tab">Entrada</div>
+              <div class="c-tab active">Resultado</div>
+            </div>
+
+            <div class="c-stage">
+              <div class="c-side">
+                <div class="group">
+                  <h6>Panel</h6>
+                  <div class="wf-box input" style="justify-content: space-between; margin-bottom: 6px;"><span>Ancho</span><strong>5.0 m</strong></div>
+                  <div class="wf-box input" style="justify-content: space-between;"><span>Alto</span><strong>3.0 m</strong></div>
+                </div>
+                <div class="group">
+                  <h6>Resumen estructural</h6>
+                  <div class="a-stack">
+                    <div class="row"><span>Sección</span><strong>90×140 C24</strong></div>
+                    <div class="row"><span>Separación</span><strong>600 mm</strong></div>
+                    <div class="row"><span>Aprovechamiento</span><strong style="color:var(--ok)">87%</strong></div>
+                  </div>
+                </div>
+                <div class="group">
+                  <h6>Veredicto</h6>
+                  <div class="a-status-card" style="padding: 10px;">
+                    <div class="badge">APTO</div>
+                    <div class="pct" style="font-size: 24px;">87%</div>
+                  </div>
+                </div>
+              </div>
+              <div class="c-main">
+                <div style="font-size:12px; color:var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between;">
+                  <span>Diagrama de momentos · Montante crítico</span>
+                  <span>2D ⟷ 3D ⟷ Tabla</span>
+                </div>
+                <div style="background: var(--wire-fill); border: 1.5px dashed var(--border-strong); border-radius: 6px; height: 320px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 12px;">
+                  [ aquí va el diagrama SVG existente o la tabla de checks ]
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="annotations">
+            <div class="ann"><span class="tag">FLUJO</span><p><strong>Pestaña "Entrada" con todo</strong> (panel + huecos + contexto + avanzados en acordeones) y pestaña "Resultado" con veredicto + detalles técnicos.</p></div>
+            <div class="ann"><span class="tag">MIGRACIÓN</span><p><strong>Cambio mínimo sobre el front actual:</strong> fusionar Geometría+Secciones+Cargas en "Entrada" y dejar Resultados+Detalles en "Resultado".</p></div>
+          </div>
+
+          <div class="proscons">
+            <div class="pc ok">
+              <h6>A favor</h6>
+              <ul>
+                <li>Migración más rápida (es la actual con 5→2 pestañas).</li>
+                <li>Resultado concentrado en su propia vista.</li>
+                <li>Reutiliza el 90% del JSX de la pestaña Resultados.</li>
+              </ul>
+            </div>
+            <div class="pc bad">
+              <h6>En contra</h6>
+              <ul>
+                <li>Sigue habiendo que cambiar de pestaña para iterar.</li>
+                <li>El "input form" en una sola pestaña vuelve a sentirse denso.</li>
+                <li>No resuelve el problema 1 (cinco vistas).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 · COMPARISON ============ -->
+  <section class="block">
+    <div class="eyebrow">03 · Comparativa</div>
+    <h2 class="section-title">Cómo responde cada opción a los seis bloqueos</h2>
+
+    <div class="compare-wrap">
+      <table class="compare">
+        <thead>
+          <tr>
+            <th>Bloqueo</th>
+            <th class="center">A · Pantalla única</th>
+            <th class="center">B · Asistente</th>
+            <th class="center">C · 2 pestañas</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1. Cinco pestañas laterales</td><td class="center check">Resuelto</td><td class="center check">Resuelto</td><td class="center dash">Parcial</td></tr>
+          <tr><td>2. Siete secciones manuales</td><td class="center check">Oculto + asistente</td><td class="center check">Oculto + asistente</td><td class="center dash">Plegable</td></tr>
+          <tr><td>3. Parámetros CTE</td><td class="center check">Ciudad + plantas</td><td class="center check">Ciudad + plantas</td><td class="center dash">Plegable</td></tr>
+          <tr><td>4. 3D por defecto</td><td class="center check">2D editable, 3D bajo demanda</td><td class="center check">2D en cada paso</td><td class="center dash">Sigue siendo principal</td></tr>
+          <tr><td>5. Resultados en kN/m²</td><td class="center check">APTO % + sección</td><td class="center check">Sección propuesta</td><td class="center dash">Igual que actual</td></tr>
+          <tr><td>6. Badge sin estado</td><td class="center check">Borrador / Calculado / APTO</td><td class="center check">Paso activo</td><td class="center check">Pestaña activa</td></tr>
+          <tr>
+            <td><strong>Recomendado para</strong></td>
+            <td class="center">Iterar visualmente</td>
+            <td class="center">Usuarios noveles / móvil</td>
+            <td class="center">Migración rápida</td>
+          </tr>
+          <tr>
+            <td><strong>Esfuerzo de implementación</strong></td>
+            <td class="center">Medio (canvas + drag)</td>
+            <td class="center">Bajo (3 vistas)</td>
+            <td class="center">Bajo (reagrupar)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 04 · NEXT STEPS ============ -->
+  <section class="block">
+    <div class="eyebrow">04 · Siguientes pasos</div>
+    <h2 class="section-title">¿Cómo seguimos?</h2>
+    <p class="section-lede">Marca la opción que prefieras y, en la próxima sesión, aterrizamos los flujos: edición de huecos en canvas, asistente de secciones, y los textos en lenguaje plano del veredicto.</p>
+
+    <div class="next">
+      <div class="next-item">
+        <div class="n">1</div>
+        <div>
+          <h5>Elige una opción (A, B o C)</h5>
+          <p>Si dudas entre A y B: A es para usuarios que iteran (diseñador, técnico comercial); B es para clientes finales que solo necesitan un número.</p>
+        </div>
+      </div>
+      <div class="next-item">
+        <div class="n">2</div>
+        <div>
+          <h5>Define el texto del veredicto</h5>
+          <p>3 frases en lenguaje plano que aparecerán en la tarjeta derecha: "APTO 87% · Usa 90×140 cada 600 mm · 5 montantes, 2 dinteles". ¿Te encaja o ajustamos?</p>
+        </div>
+      </div>
+      <div class="next-item">
+        <div class="n">3</div>
+        <div>
+          <h5>Confirma paleta y tipografía</h5>
+          <p>He usado la paleta LignumTech del <code>brand-spec.md</code> (verde bosque #244028, ocre madera #df9c2c) y la tipografía Outfit. Si quieres mantener la cabecera oscura del front actual, lo respetamos en la cabecera y dejamos el cuerpo claro.</p>
+        </div>
+      </div>
+      <div class="next-item">
+        <div class="n">4</div>
+        <div>
+          <h5>Implementación</h5>
+          <p>Siguiente pase: prototipo de alta fidelidad en React con la estructura real (sin lógica de cálculo todavía), usando los componentes existentes de <code>App.tsx</code> que ya funcionan (visor 3D, diagramas) pero recolocados.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer style="text-align:center; font-size:11px; color:var(--muted); margin-top:32px; padding-top:20px; border-top: 1px solid var(--border);">
+    Wireframe v0.1 · Predimensionador de Fachadas · Paleta LignumTech · 2026
+  </footer>
+
+</div>
+</body>
+</html>

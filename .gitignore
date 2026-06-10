@@ -2,3 +2,14 @@ backend/__pycache__/*
 backend/venv/*
 backend/build/*
 backend/dist/*
+node_modules/*
+.env
+.vscode 
+__pycache__/*
+
+backend/app/__pycache__/* 
+backend/app/solver/__pycache__/*
+
+# Open Design tooling
+.od-skills/
+*.artifact.json

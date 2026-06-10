@@ -5,38 +5,39 @@
   line-height: 1.5;
   font-weight: 400;
 
-  color-scheme: dark;
-  color: #f8fafc;
-  background-color: #0b0f19;
+  color-scheme: light;
+  color: #1c261e;
+  background-color: #fcfcf9;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  /* Color Palette */
-  --bg-main: #0b0f19;
-  --bg-card: rgba(17, 25, 40, 0.55);
-  --border-card: rgba(255, 255, 255, 0.08);
-  --border-focus: rgba(223, 156, 44, 0.5);
+  /* LignumTech Color Palette (OKLch mapped) */
+  --bg-main: #fcfcf9;                /* Fondo claro de papel ecológico */
+  --bg-card: #ffffff;                /* Superficies de tarjetas blancas puras */
+  --border-card: rgba(36, 64, 40, 0.08); /* Bordes suaves con tinte verde pino */
+  --border-focus: #244028;           /* Foco verde bosque */
   
-  --primary: #df9c2c; /* Wood gold/amber */
-  --primary-glow: rgba(223, 156, 44, 0.15);
-  --secondary: #15c2ec; /* High-tech blue/aqua */
+  --primary: #244028;                /* Verde Bosque LignumTech */
+  --primary-glow: rgba(36, 64, 40, 0.08);
+  --secondary: #df9c2c;              /* Oro Madera natural para vigas/montantes */
   
-  --success: #10b981;
-  --success-glow: rgba(16, 185, 129, 0.1);
-  --danger: #f43f5e;
-  --danger-glow: rgba(244, 63, 94, 0.1);
-  --warning: #fbbf24;
-  --warning-glow: rgba(251, 191, 36, 0.1);
+  --success: #15803d;                /* Verde éxito normativo */
+  --success-glow: rgba(21, 128, 61, 0.06);
+  --danger: #be123c;                 /* Rojo fallo normativo */
+  --danger-glow: rgba(190, 18, 60, 0.06);
+  --warning: #b45309;                /* Ámbar aviso */
+  --warning-glow: rgba(180, 83, 9, 0.06);
   
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  --text-primary: #1c261e;           /* Tinta forestal oscura */
+  --text-secondary: #5e6660;         /* Gris pino medio */
+  --text-muted: #8a948d;             /* Gris suave apagado */
   
-  --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
-  --shadow-primary: 0 0 15px rgba(223, 156, 44, 0.3);
+  --shadow-sm: 0 1px 3px rgba(36, 64, 40, 0.04);
+  --shadow-lg: 0 12px 30px rgba(36, 64, 40, 0.06);
+  --shadow-primary: 0 4px 14px rgba(36, 64, 40, 0.15);
 }
 
 * {
@@ -47,8 +48,9 @@
 
 body {
   margin: 0;
-  background: radial-gradient(circle at 50% 0%, #17223b 0%, #0b0f19 70%);
+  background: radial-gradient(circle at 50% 0%, #f4f5f0 0%, #fcfcf9 70%);
   min-height: 100vh;
+  color: var(--text-primary);
   overflow-x: hidden;
 }
 
@@ -58,10 +60,10 @@ body {
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #0b0f19;
+  background: #fcfcf9;
 }
 ::-webkit-scrollbar-thumb {
-  background: #27354f;
+  background: #d8deda;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
@@ -86,8 +88,6 @@ body {
   justify-content: space-between;
   padding: 1.25rem 2rem;
   background: var(--bg-card);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border-card);
   border-radius: 16px;
   box-shadow: var(--shadow-lg);
@@ -97,25 +97,24 @@ body {
 .brand-section {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 1.25rem;
 }
 
-.brand-logo {
-  color: var(--primary);
-  filter: drop-shadow(0 0 8px var(--primary-glow));
+.brand-logo-img {
+  height: 48px;
+  width: auto;
+  object-fit: contain;
 }
 
 .brand-title {
   font-size: 1.5rem;
   font-weight: 700;
-  background: linear-gradient(135deg, #f8fafc 30%, #df9c2c 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--primary);
   letter-spacing: -0.5px;
 }
 
 .brand-subtitle {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--text-secondary);
 }
 
@@ -126,7 +125,10 @@ body {
   font-size: 0.85rem;
   padding: 0.5rem 1rem;
   border-radius: 20px;
+  background-color: #f1f4f2;
   border: 1px solid var(--border-card);
+  color: var(--text-secondary);
+  font-weight: 500;
 }
 
 .status-dot {
@@ -149,7 +151,7 @@ body {
 /* Main Dashboard Grid */
 .dashboard-grid {
   display: grid;
-  grid-template-columns: 420px 1fr;
+  grid-template-columns: 360px 1fr;
   gap: 1.5rem;
   align-items: start;
 }
@@ -163,8 +165,6 @@ body {
 /* Glassmorphic Panel Card */
 .glass-card {
   background: var(--bg-card);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border-card);
   border-radius: 16px;
   padding: 1.5rem;
@@ -173,7 +173,7 @@ body {
 }
 
 .glass-card:hover {
-  border-color: rgba(255, 255, 255, 0.12);
+  border-color: rgba(36, 64, 40, 0.16);
 }
 
 /* Sidebar Inputs Form */
@@ -184,7 +184,7 @@ body {
 }
 
 .form-group-title {
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--primary);
   border-bottom: 1px solid var(--border-card);
@@ -219,7 +219,7 @@ body {
 
 .input-field {
   width: 100%;
-  background: rgba(11, 15, 25, 0.7);
+  background: #f8faf8;
   border: 1px solid var(--border-card);
   border-radius: 8px;
   color: var(--text-primary);
@@ -232,13 +232,14 @@ body {
 
 .input-field:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 2px var(--primary-glow);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px var(--primary-glow);
 }
 
 select.input-field {
   cursor: pointer;
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23244028'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
   background-size: 1rem;
@@ -269,8 +270,8 @@ select.input-field {
 
 .btn-calculate {
   width: 100%;
-  background: linear-gradient(135deg, #df9c2c 0%, #be7b10 100%);
-  color: #0b0f19;
+  background: var(--primary);
+  color: #ffffff;
   border: none;
   border-radius: 8px;
   padding: 0.8rem;
@@ -289,7 +290,7 @@ select.input-field {
 .btn-calculate:hover {
   transform: translateY(-2px);
   filter: brightness(1.1);
-  box-shadow: 0 0 20px rgba(223, 156, 44, 0.5);
+  box-shadow: 0 6px 20px rgba(36, 64, 40, 0.25);
 }
 
 .btn-calculate:active {
@@ -337,7 +338,7 @@ select.input-field {
 
 .gauge-bg {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.05);
+  stroke: rgba(36, 64, 40, 0.04);
   stroke-width: 8;
 }
 
@@ -382,13 +383,13 @@ select.input-field {
 .overall-status-badge.PASS {
   background-color: var(--success-glow);
   color: var(--success);
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  border: 1px solid rgba(21, 128, 61, 0.2);
 }
 
 .overall-status-badge.FAIL {
   background-color: var(--danger-glow);
   color: var(--danger);
-  border: 1px solid rgba(244, 63, 94, 0.3);
+  border: 1px solid rgba(190, 18, 60, 0.2);
 }
 
 .summary-details {
@@ -420,7 +421,7 @@ select.input-field {
 .check-card {
   padding: 1.25rem;
   border-radius: 12px;
-  background: rgba(11, 15, 25, 0.4);
+  background: #fbfbf9;
   border: 1px solid var(--border-card);
   transition: transform 0.2s ease, border-color 0.2s ease;
   position: relative;
@@ -429,6 +430,7 @@ select.input-field {
 
 .check-card:hover {
   transform: translateY(-2px);
+  border-color: rgba(36, 64, 40, 0.15);
 }
 
 .check-card::before {
@@ -459,7 +461,6 @@ select.input-field {
   font-size: 0.95rem;
   font-weight: 600;
   color: var(--text-primary);
-  text-transform: capitalize;
 }
 
 .check-badge {
@@ -482,7 +483,7 @@ select.input-field {
 .check-progress-bar {
   width: 100%;
   height: 6px;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(36, 64, 40, 0.05);
   border-radius: 3px;
   margin-bottom: 0.75rem;
   overflow: hidden;
@@ -532,8 +533,8 @@ select.input-field {
 .param-item {
   padding: 0.75rem;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.03);
+  background: #fbfbf9;
+  border: 1px solid var(--border-card);
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -562,7 +563,7 @@ select.input-field {
 /* Tab Layout for charts vs details */
 .tab-header {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.25rem;
   border-bottom: 1px solid var(--border-card);
   margin-bottom: 1.25rem;
 }
@@ -587,16 +588,41 @@ select.input-field {
 .tab-btn.active {
   color: var(--primary);
   border-bottom-color: var(--primary);
+  font-weight: 600;
 }
 
-/* Chart Area */
-.chart-container {
+/* Navigation Sidebar (Estilo LignumTech) */
+.nav-sidebar {
+  border-right: 1px solid var(--border-card);
+}
+
+.nav-sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-secondary);
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s ease;
   width: 100%;
-  height: 400px;
-  background: rgba(11, 15, 25, 0.3);
-  border-radius: 12px;
-  padding: 1rem;
-  border: 1px solid var(--border-card);
+  font-weight: 500;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.nav-sidebar-item:hover {
+  background: rgba(36, 64, 40, 0.04);
+  color: var(--text-primary);
+}
+
+.nav-sidebar-item.active {
+  background: rgba(36, 64, 40, 0.06);
+  color: var(--primary);
+  font-weight: 600;
 }
 
 /* Animations */
@@ -627,34 +653,4 @@ select.input-field {
   .status-badge {
     align-self: flex-end;
   }
-}
-
-/* Navigation Sidebar (Estilo cursocss) */
-.nav-sidebar-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0.75rem 0.75rem;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--text-secondary);
-  border: none;
-  cursor: pointer;
-  text-align: left;
-  transition: all 0.2s ease;
-  width: 100%;
-  font-weight: 500;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-.nav-sidebar-item:hover {
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--text-primary);
-}
-
-.nav-sidebar-item.active {
-  background: rgba(223, 156, 44, 0.15);
-  color: var(--primary);
-  font-weight: 600;
 }
