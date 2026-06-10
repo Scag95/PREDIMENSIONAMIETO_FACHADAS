@@ -185,6 +185,8 @@ function App() {
     pieceId: null
   });
 
+  const [diagramCursorX, setDiagramCursorX] = useState<number | null>(null);
+
   // Pestañas de diagramas y vistas
   const [activeGraphTab, setActiveGraphTab] = useState<string>('3d');
   const [openDiagramTabs, setOpenDiagramTabs] = useState<string[]>([]);
@@ -452,6 +454,237 @@ function App() {
             <text x={pad} y={chartH - 4} fill="var(--text-muted)" fontSize={8}>-{absMax.toFixed(2)}</text>
             <text x={chartW - pad - 25} y={chartH - 4} fill="var(--text-muted)" fontSize={8}>+{absMax.toFixed(2)}</text>
             <text x={chartW / 2 - 10} y={chartH - pad - 2} fill="var(--text-muted)" fontSize={8}>0</text>
+          </svg>
+        </div>
+      </div>
+    );
+  };
+
+  const interpolateDiagramValue = (yVec: number[], valVec: number[], targetY: number): number => {
+    if (!yVec || !valVec || yVec.length === 0) return 0;
+    if (targetY <= yVec[0]) return valVec[0];
+    if (targetY >= yVec[yVec.length - 1]) return valVec[valVec.length - 1];
+    for (let i = 0; i < yVec.length - 1; i++) {
+      if (targetY >= yVec[i] && targetY <= yVec[i+1]) {
+        const t = (targetY - yVec[i]) / (yVec[i+1] - yVec[i]);
+        return valVec[i] + t * (valVec[i+1] - valVec[i]);
+      }
+    }
+    return 0;
+  };
+
+  const renderHorizontalDiagram = (
+    title: string, 
+    yVec: number[], 
+    valVec: number[], 
+    color: string, 
+    unit: string,
+    isRuler = false,
+    pieceName = ""
+  ) => {
+    if (!yVec || !valVec || yVec.length === 0) return null;
+
+    const minVal = Math.min(...valVec);
+    const maxVal = Math.max(...valVec);
+    const absMax = Math.max(Math.abs(minVal), Math.abs(maxVal), 0.001);
+
+    const svgW = 750;
+    const svgH = isRuler ? 40 : 130;
+    const padL = 60;
+    const padR = 40;
+    const padT = isRuler ? 5 : 15;
+    const padB = isRuler ? 5 : 15;
+    const plotW = svgW - padL - padR;
+    const plotH = svgH - padT - padB;
+    
+    const L = yVec[yVec.length - 1] || 1.0;
+    const yZero = padT + plotH / 2;
+
+    const mapPt = (yVal: number, vVal: number) => {
+      const x = padL + (yVal / L) * plotW;
+      const y = padT + plotH / 2 - (vVal / absMax) * (plotH / 2 - 10);
+      return { x, y };
+    };
+
+    const pts: { x: number; y: number }[] = [];
+    for (let i = 0; i < yVec.length; i++) {
+      pts.push(mapPt(yVec[i], valVec[i]));
+    }
+
+    let pathArea = "";
+    if (pts.length > 0) {
+      const startPt = mapPt(0, 0);
+      const endPt = mapPt(L, 0);
+      pathArea = `M ${startPt.x} ${startPt.y} ` + pts.map(p => `L ${p.x} ${p.y}`).join(' ') + ` L ${endPt.x} ${endPt.y} Z`;
+    }
+
+    const pathLine = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+
+    const handleMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x_mouse = e.clientX - rect.left;
+      const svgX = (x_mouse / rect.width) * svgW;
+      if (svgX >= padL && svgX <= svgW - padR) {
+        setDiagramCursorX(svgX);
+      } else {
+        setDiagramCursorX(null);
+      }
+    };
+
+    const handleMouseLeave = () => {
+      setDiagramCursorX(null);
+    };
+
+    let cursorVal = 0;
+    let cursorPt = { x: 0, y: 0 };
+    if (diagramCursorX !== null) {
+      const targetY = ((diagramCursorX - padL) / plotW) * L;
+      cursorVal = interpolateDiagramValue(yVec, valVec, targetY);
+      cursorPt = mapPt(targetY, cursorVal);
+    }
+
+    const gridElements: any[] = [];
+    const numDivs = 8;
+    for (let i = 0; i <= numDivs; i++) {
+      const yVal = (i / numDivs) * L;
+      const vVal = interpolateDiagramValue(yVec, valVec, yVal);
+      const ptZero = mapPt(yVal, 0);
+      const ptVal = mapPt(yVal, vVal);
+      
+      const isExtreme = i === 0 || i === numDivs;
+      
+      gridElements.push(
+        <g key={`grid-${i}`}>
+          <line 
+            x1={ptZero.x} 
+            y1={isRuler ? padT + 10 : padT} 
+            x2={ptZero.x} 
+            y2={svgH - padB} 
+            stroke={isExtreme ? "rgba(255, 255, 255, 0.4)" : "rgba(255, 255, 255, 0.12)"} 
+            strokeWidth={isExtreme ? 1.5 : 1}
+            strokeDasharray={isExtreme ? "none" : "2 2"} 
+          />
+          {!isRuler && (
+            <>
+              <line 
+                x1={ptZero.x} 
+                y1={ptZero.y} 
+                x2={ptVal.x} 
+                y2={ptVal.y} 
+                stroke={color} 
+                strokeWidth={1}
+                strokeDasharray="2 1" 
+              />
+              <text 
+                x={ptVal.x - 2} 
+                y={ptVal.y + (vVal >= 0 ? -6 : 12)} 
+                fill="var(--text-muted)" 
+                fontSize={8.5} 
+                fontWeight={500}
+                style={{ userSelect: 'none' }}
+                textAnchor={vVal >= 0 ? "end" : "start"}
+                transform={`rotate(-90 ${ptVal.x} ${ptVal.y})`}
+              >
+                {vVal.toFixed(vVal === 0 ? 0 : 2)}
+              </text>
+            </>
+          )}
+        </g>
+      );
+    }
+
+    if (isRuler) {
+      return (
+        <div style={{ background: '#0f172a', padding: '6px 0', borderBottom: '1px solid rgba(255,255,255,0.08)', borderRadius: '6px 6px 0 0' }}>
+          <svg 
+            width="100%" 
+            height={svgH} 
+            viewBox={`0 0 ${svgW} ${svgH}`} 
+            style={{ overflow: 'visible' }}
+            onMouseMove={handleMouseMove}
+            onMouseLeave={handleMouseLeave}
+          >
+            <line x1={padL} y1={25} x2={svgW - padR} y2={25} stroke="#64748b" strokeWidth={1.5} />
+            <text x={padL - 10} y={15} fill="#94a3b8" fontSize={9.5} fontWeight={700} textAnchor="end">Inicio (0.00)</text>
+            <text x={svgW - padR + 10} y={15} fill="#94a3b8" fontSize={9.5} fontWeight={700} textAnchor="start">Fin ({L.toFixed(2)}m)</text>
+            
+            {gridElements}
+            
+            {(() => {
+              const elements = [];
+              const ticks = 4;
+              for (let i = 0; i <= ticks; i++) {
+                const yVal = (i / ticks) * L;
+                const pt = mapPt(yVal, 0);
+                elements.push(
+                  <g key={`tick-${i}`}>
+                    <line x1={pt.x} y1={20} x2={pt.x} y2={25} stroke="#64748b" strokeWidth={1.5} />
+                    <text x={pt.x} y={15} fill="#64748b" fontSize={9} fontWeight={600} textAnchor="middle">{yVal.toFixed(2)} m</text>
+                  </g>
+                );
+              }
+              return elements;
+            })()}
+
+            <text x={padL + plotW / 2} y={38} fill="var(--primary)" fontSize={10} fontWeight={700} textAnchor="middle">» {pieceName} «</text>
+
+            {diagramCursorX !== null && (
+              <line x1={diagramCursorX} y1={5} x2={diagramCursorX} y2={svgH} stroke="#ef4444" strokeWidth={1.2} strokeDasharray="3 3" />
+            )}
+          </svg>
+        </div>
+      );
+    }
+
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', background: '#0b0f19', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+        <div style={{ 
+          background: 'rgba(255,255,255,0.03)', 
+          padding: '6px 12px', 
+          fontSize: '0.78rem', 
+          fontWeight: 700, 
+          color: '#e2e8f0', 
+          borderLeft: `4px solid ${color}`,
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center'
+        }}>
+          <span>{title}</span>
+          <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Mín: <strong style={{ color: '#fff' }}>{minVal.toFixed(2)}</strong> | Máx: <strong style={{ color: '#fff' }}>{maxVal.toFixed(2)}</strong> {unit}</span>
+        </div>
+        
+        <div style={{ padding: '0.5rem 0' }}>
+          <svg 
+            width="100%" 
+            height={svgH} 
+            viewBox={`0 0 ${svgW} ${svgH}`} 
+            style={{ overflow: 'visible' }}
+            onMouseMove={handleMouseMove}
+            onMouseLeave={handleMouseLeave}
+          >
+            {gridElements}
+            <line x1={padL} y1={yZero} x2={svgW - padR} y2={yZero} stroke="#64748b" strokeWidth={1.5} />
+            <path d={pathArea} fill={color} fillOpacity={0.12} stroke="none" />
+            <path d={pathLine} fill="none" stroke={color} strokeWidth={2} />
+            {pts.length > 0 && (
+              <>
+                <circle cx={pts[0].x} cy={pts[0].y} r={3} fill={color} />
+                <circle cx={pts[pts.length - 1].x} cy={pts[pts.length - 1].y} r={3} fill={color} />
+              </>
+            )}
+
+            {diagramCursorX !== null && (
+              <g>
+                <line x1={diagramCursorX} y1={0} x2={diagramCursorX} y2={svgH} stroke="#ef4444" strokeWidth={1.2} strokeDasharray="3 3" />
+                <circle cx={cursorPt.x} cy={cursorPt.y} r={4.5} fill="#ef4444" stroke="#fff" strokeWidth={1.5} />
+                <g transform={`translate(${cursorPt.x + (cursorPt.x > svgW - 100 ? -90 : 10)}, ${Math.max(15, Math.min(svgH - 20, cursorPt.y - 10))})`}>
+                  <rect width="80" height="20" rx="3" fill="rgba(239, 68, 68, 0.95)" stroke="#fff" strokeWidth={0.5} />
+                  <text x="40" y="13" fill="#fff" fontSize={9.5} fontWeight={700} textAnchor="middle">
+                    {cursorVal.toFixed(2)} {unit}
+                  </text>
+                </g>
+              </g>
+            )}
           </svg>
         </div>
       </div>
@@ -3293,10 +3526,11 @@ function App() {
                       </table>
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0.75rem', marginTop: '0.5rem' }}>
-                      {renderSVGChart('Momento Flector (M)', pRes.diagram_y, pRes.diagram_M, '#df9c2c', 'kNm')}
-                      {renderSVGChart('Esfuerzo Cortante (V)', pRes.diagram_y, pRes.diagram_V, '#15c2ec', 'kN')}
-                      {renderSVGChart('Flecha Horizontal (w)', pRes.diagram_y, pRes.diagram_defl, '#a855f7', 'mm')}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '1rem', background: '#0f172a', border: '1px solid var(--border-card)', borderRadius: '8px', overflow: 'hidden' }}>
+                      {renderHorizontalDiagram('Regla de Medida', pRes.diagram_y, pRes.diagram_M, '#64748b', 'm', true, piece.name)}
+                      {renderHorizontalDiagram('Deformación Horizontal (w)', pRes.diagram_y, pRes.diagram_dz, '#a855f7', 'mm')}
+                      {renderHorizontalDiagram('Momento Flector (M)', pRes.diagram_y, pRes.diagram_M, '#df9c2c', 'kNm')}
+                      {renderHorizontalDiagram('Esfuerzo Cortante (V)', pRes.diagram_y, pRes.diagram_V, '#15c2ec', 'kN')}
                     </div>
                   </>
                 )}
