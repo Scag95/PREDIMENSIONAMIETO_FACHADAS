@@ -6,11 +6,19 @@
  *  - Sidebar de 340px (EditorPanel) con las 4 secciones del formulario.
  *  - Área central (CanvasArea) con la vista previa del panel.
  *
- * Esta vista usa el hook `usePanelDraft` para el estado del panel y mantiene
- * en local el estado de viento/cargas (lo lifteamos al reducer en un paso
- * futuro). El botón Calcular muestra una espera no cancelable y, al
- * terminar, hace commit del draft al active (en pasos posteriores aquí
- * llamaremos al backend real).
+ * Esta vista usa el hook `usePanelDraft` para el estado del panel y
+ * mantiene en local el estado de viento/cargas (lo lifteamos al reducer
+ * en un paso futuro). El botón Calcular:
+ *  1. Hace commit del draft (panel.dirty → false).
+ *  2. Llama al mock solver.
+ *  3. Guarda el resultado en `resultStore` (compartido con ResultsView).
+ *  4. Navega a `#results`.
+ *
+ * "Volver al diseño" desde la vista de resultados conserva los valores
+ * porque el draft del editor y el active son los mismos que dejaron el
+ * último Calcular. Si el usuario edita y no recalcula, sigue viendo el
+ * panel — y al ir a `#results` ve el último cálculo guardado con un
+ * sello "Resultado obsoleto".
  */
 
 import { useMemo, useState } from 'react';
@@ -24,7 +32,12 @@ import {
   DEFAULT_BUILDING_HEIGHT_M,
   DEFAULT_CP,
   DEFAULT_TERRAIN,
+  FIXED_SERVICE_CLASS,
 } from '../lib/wind';
+import { runMockSolver } from '../lib/mockSolver';
+import { resultStore } from '../state/resultStore';
+import { navigate } from '../lib/nav';
+import type { LoadParams, WindParams } from '../types';
 
 export function EditorView() {
   const panel = usePanelDraft();
@@ -42,7 +55,7 @@ export function EditorView() {
     setWindLoads((prev) => ({ ...prev, ...patch }));
   }
 
-  const status: 'draft' | 'modified' | 'ok' = useMemo(() => {
+  const status: 'draft' | 'modified' | 'ok' | 'warn' | 'bad' = useMemo(() => {
     if (!hasCalculated) return 'draft';
     if (panel.dirty) return 'modified';
     return 'ok';
@@ -53,13 +66,42 @@ export function EditorView() {
     if (!panel.isValid) return;
     setIsCalculating(true);
     try {
-      // STUB: simulamos la latencia del backend. En el siguiente paso, aquí
-      // llamaremos al solver real (POST al backend) y guardaremos el
-      // resultado en estado para la vista de resultados.
-      await new Promise((resolve) => setTimeout(resolve, 900));
+      // 1) Commit del draft al active.
       panel.commit();
+      // 2) Construimos los inputs del solver.
+      const wind: WindParams = {
+        zone: 'A',
+        terrain: windLoads.terrain,
+        cp: windLoads.cp,
+        buildingHeight,
+      };
+      const loads: LoadParams = {
+        additionalDeadLoad: windLoads.additionalDeadLoad,
+        horizontalLiveLoad: 0,
+        serviceClass: FIXED_SERVICE_CLASS,
+      };
+      // 3) Solver (mock por ahora).
+      const { result } = runMockSolver({
+        panel: panel.active,
+        wind,
+        loads,
+        seed: Date.now() % 100000,
+      });
+      // 4) Persistimos en el store compartido.
+      resultStore.setCurrent({
+        result,
+        panelSnapshot: panel.active,
+        wind,
+        loads,
+        calculatedAt: Date.now(),
+      });
       setHasCalculated(true);
+      // 5) Navegamos a la vista de resultados.
+      navigate('#results');
     } finally {
+      // Damos un pequeño margen para que se vea el spinner en el editor
+      // antes de cambiar de vista (evita parpadeo feo).
+      await new Promise((r) => setTimeout(r, 350));
       setIsCalculating(false);
     }
   }
@@ -75,6 +117,7 @@ export function EditorView() {
       additionalDeadLoad: DEFAULT_ADDITIONAL_DEAD_LOAD_KGM2,
     });
     setHasCalculated(false);
+    resultStore.clear();
   }
 
   return (

@@ -1,31 +1,38 @@
 /**
- * Topbar — barra superior del editor.
+ * Topbar — barra superior del editor y de la vista de resultados.
  *
  * Compone (de izquierda a derecha):
  *  - Logo + nombre del producto (LignumTech · Predimensionador)
- *  - Nombre del proyecto (input opcional)
+ *  - Nombre del proyecto (input opcional en editor, sólo display en resultados)
  *  - Pill de estado (Borrador · Cambios sin calcular · Cumple · No cumple)
- *  - Botones "Reiniciar" (ghost) y "Calcular" (primary con loading)
+ *  - Botones contextuales según `mode`:
+ *      · 'editor'  → Reiniciar (ghost) + Calcular (primary con loading)
+ *      · 'results' → Volver al diseño (ghost) + Recalcular (primary con loading)
  *
- * No conoce los detalles del cálculo: recibe `status`, `dirty` y los handlers
- * por props desde la vista.
+ * En modo resultados el nombre del proyecto es de sólo lectura (lo gestiona
+ * la vista de editor) y se muestra un sello "Cálculo guardado".
  */
 
-import { RotateCcw, Hammer } from 'lucide-react';
+import { RotateCcw, Hammer, ArrowLeft, RefreshCw, CheckCheck } from 'lucide-react';
 
 import { Button, StatusPill, type StatusPillVariant } from '../ui';
 
+export type TopbarMode = 'editor' | 'results';
+
 export interface TopbarProps {
   projectName: string;
-  onProjectNameChange: (value: string) => void;
+  onProjectNameChange?: (value: string) => void;
   /** Estado global del cálculo. */
   status: 'draft' | 'modified' | 'ok' | 'warn' | 'bad';
   /** Si true, deshabilita Calcular (p.ej. el draft no pasa validación). */
   canCalculate: boolean;
   /** Si true, el botón Calcular muestra spinner y no se puede cancelar. */
   isCalculating: boolean;
+  /** 'editor' = Calcular/Reset · 'results' = Volver/Recalcular. */
+  mode?: TopbarMode;
   onCalculate: () => void;
-  onReset: () => void;
+  onReset?: () => void;
+  onBackToEditor?: () => void;
 }
 
 const STATUS_LABEL: Record<TopbarProps['status'], string> = {
@@ -50,9 +57,14 @@ export function Topbar({
   status,
   canCalculate,
   isCalculating,
+  mode = 'editor',
   onCalculate,
   onReset,
+  onBackToEditor,
 }: TopbarProps) {
+  const isResults = mode === 'results';
+  const isProjectReadonly = isResults || !onProjectNameChange;
+
   return (
     <header
       style={{
@@ -77,51 +89,117 @@ export function Topbar({
             background: 'var(--border-card)',
           }}
         />
-        <input
-          value={projectName}
-          onChange={(e) => onProjectNameChange(e.target.value)}
-          aria-label="Nombre del proyecto"
-          placeholder="Nombre del proyecto"
-          style={{
-            background: 'transparent',
-            border: 'none',
-            outline: 'none',
-            font: 'inherit',
-            fontSize: '0.95rem',
-            fontWeight: 500,
-            color: 'var(--text-primary)',
-            minWidth: 180,
-            maxWidth: 360,
-            padding: '0.25rem 0.4rem',
-            borderRadius: 6,
-          }}
-        />
+        {isProjectReadonly ? (
+          <div
+            aria-label="Nombre del proyecto"
+            style={{
+              fontSize: '0.95rem',
+              fontWeight: 500,
+              color: 'var(--text-primary)',
+              minWidth: 180,
+              maxWidth: 360,
+              padding: '0.25rem 0.4rem',
+              borderRadius: 6,
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+            }}
+          >
+            {projectName}
+          </div>
+        ) : (
+          <input
+            value={projectName}
+            onChange={(e) => onProjectNameChange(e.target.value)}
+            aria-label="Nombre del proyecto"
+            placeholder="Nombre del proyecto"
+            style={{
+              background: 'transparent',
+              border: 'none',
+              outline: 'none',
+              font: 'inherit',
+              fontSize: '0.95rem',
+              fontWeight: 500,
+              color: 'var(--text-primary)',
+              minWidth: 180,
+              maxWidth: 360,
+              padding: '0.25rem 0.4rem',
+              borderRadius: 6,
+            }}
+          />
+        )}
+        {isResults && (
+          <span
+            aria-label="Cálculo guardado"
+            title="Resultado guardado en memoria"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 4,
+              fontSize: '0.7rem',
+              fontWeight: 600,
+              color: 'var(--success)',
+              background: 'var(--success-glow)',
+              border: '1px solid rgba(21, 128, 61, 0.22)',
+              padding: '3px 8px',
+              borderRadius: 999,
+              letterSpacing: 0.3,
+            }}
+          >
+            <CheckCheck size={11} />
+            Cálculo guardado
+          </span>
+        )}
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-        <StatusPill
-          variant={STATUS_VARIANT[status]}
-          label={STATUS_LABEL[status]}
-        />
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={onReset}
-          disabled={isCalculating}
-          leftIcon={<RotateCcw size={14} />}
-        >
-          Reiniciar
-        </Button>
-        <Button
-          variant="primary"
-          size="md"
-          onClick={onCalculate}
-          loading={isCalculating}
-          disabled={!canCalculate || isCalculating}
-          leftIcon={<Hammer size={14} />}
-        >
-          {isCalculating ? 'Calculando…' : 'Calcular'}
-        </Button>
+        <StatusPill variant={STATUS_VARIANT[status]} label={STATUS_LABEL[status]} />
+
+        {isResults ? (
+          <>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onBackToEditor}
+              disabled={isCalculating}
+              leftIcon={<ArrowLeft size={14} />}
+            >
+              Volver al diseño
+            </Button>
+            <Button
+              variant="primary"
+              size="md"
+              onClick={onCalculate}
+              loading={isCalculating}
+              disabled={isCalculating}
+              leftIcon={<RefreshCw size={14} />}
+            >
+              {isCalculating ? 'Calculando…' : 'Recalcular'}
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onReset}
+              disabled={isCalculating}
+              leftIcon={<RotateCcw size={14} />}
+            >
+              Reiniciar
+            </Button>
+            <Button
+              variant="primary"
+              size="md"
+              onClick={onCalculate}
+              loading={isCalculating}
+              disabled={!canCalculate || isCalculating}
+              leftIcon={<Hammer size={14} />}
+            >
+              {isCalculating ? 'Calculando…' : 'Calcular'}
+            </Button>
+          </>
+        )}
       </div>
     </header>
   );

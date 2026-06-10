@@ -3,11 +3,13 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 import EditorView from './views/EditorView.tsx'
+import ResultsView from './views/ResultsView.tsx'
 
 /**
  * Mini-router por hash:
  *   - Sin hash (o cualquier otro) → App legacy (la app actual).
  *   - `#editor-v2`               → EditorView (nueva UI del refactor).
+ *   - `#results`                 → ResultsView (vista de resultados, paso 5+).
  *
  * Lo dejamos aquí en lugar de añadir react-router porque el refactor irá
  * sustituyendo App.tsx en pasos sucesivos. Cuando la nueva UI cubra todo,
@@ -24,6 +26,9 @@ function Root() {
 
   if (hash === '#editor-v2') {
     return <EditorView />;
+  }
+  if (hash === '#results') {
+    return <ResultsView />;
   }
   return <App />;
 }
