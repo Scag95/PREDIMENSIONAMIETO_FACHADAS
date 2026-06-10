@@ -3264,8 +3264,8 @@ function App() {
                           {Object.entries(pRes.checks).map(([key, check]: [string, any]) => {
                             let name = key;
                             if (key === 'flexion') name = 'Flexión (My,d / fmd)';
-                            else if (key === 'shear') name = 'Esfuerzo Cortante (Vd / fvd)';
-                            else if (key === 'stability') name = 'Pandeo (Esbeltez / Estabilidad)';
+                            else if (key === 'cortante') name = 'Esfuerzo Cortante (Vd / fvd)';
+                            else if (key === 'pandeo') name = 'Pandeo (Esbeltez / Estabilidad)';
                             else if (key === 'flecha_viento') name = 'Flecha Viento (w_inst_wind)';
                             else if (key === 'flecha_sobrecarga') name = 'Flecha Sobrecarga (w_inst_live)';
                             else if (key === 'flecha_combinada') name = 'Flecha Combinada (w_net_fin)';

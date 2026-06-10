@@ -165,6 +165,7 @@ def calculate_facade(payload: FacadeInput):
                 
         pRes["max_ratio"] = p_max_ratio
         pRes["overall_status"] = p_checks["overall_status"]
+        pRes["checks"] = p_checks["checks"]
 
     return FacadeOutput(
         wind_pressure_qe=round(res_3d["wind_pressure_qe"], 3),
