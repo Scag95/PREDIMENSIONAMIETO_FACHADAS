@@ -107,7 +107,7 @@ function App() {
   const [rotY, setRotY] = useState<number>(-20); // rotación horizontal (grados)
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [dragStart, setDragStart] = useState<{ x: number; y: number; rotX: number; rotY: number; panX: number; panY: number }>({ x: 0, y: 0, rotX: 0, rotY: 0, panX: 0, panY: 0 });
-  const [modelMode, setModelMode] = useState<'solid' | 'wireframe'>('solid');
+  const [modelMode, setModelMode] = useState<'solid' | 'wireframe'>('wireframe');
 
   // 2. Estado Activo (el que se renderiza y evalúa)
   const [activePanel, setActivePanel] = useState<PanelState>({
@@ -288,61 +288,7 @@ function App() {
     return d_left + d_right;
   };
 
-  const handleExecuteCalculation = async () => {
-    if (!selectedPieceId) return;
-    const piece = framingPieces.find(p => p.id === selectedPieceId);
-    if (!piece) return;
 
-    const isVertical = ['montante-largo', 'borde', 'jamba', 'montante-corto-sup', 'montante-corto-inf'].includes(piece.type);
-    if (!isVertical) {
-      setCalcError("El elemento seleccionado no es un montante vertical de soporte.");
-      return;
-    }
-
-    setIsCalculating(true);
-    setCalcError(null);
-
-    const payload = {
-      width: activePanel.width,
-      height: activePanel.height,
-      max_spacing: activePanel.maxSpacing,
-      invert_spacing: activePanel.invertSpacing,
-      openings: activePanel.openings,
-      sections: activePanel.sections,
-      selected_piece_id: selectedPieceId,
-      wind_zone: windZone,
-      building_height: buildingHeight,
-      terrain_category: terrainCategory,
-      cp_coefficient: cpCoefficient,
-      additional_dead_load: additionalDeadLoad,
-      horizontal_live_load: horizontalLiveLoad,
-      service_class: serviceClass,
-      panel_height: panelHeight
-    };
-
-    try {
-      const response = await fetch("http://localhost:8000/calculate", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(payload)
-      });
-
-      if (!response.ok) {
-        const errData = await response.json();
-        throw new Error(errData.detail || "Error en el cálculo estructural del resolvedor.");
-      }
-
-      const data = await response.json();
-      setCalcResult(data);
-    } catch (err: any) {
-      console.error(err);
-      setCalcError(err.message || "No se pudo conectar con el servidor de cálculo local. Asegúrate de que run_server.py esté ejecutándose en http://localhost:8000.");
-    } finally {
-      setIsCalculating(false);
-    }
-  };
 
   const handleExecuteCalculationGlobal = async () => {
     setIsCalculating(true);
@@ -401,65 +347,6 @@ function App() {
   };
 
 
-  const renderSVGChart = (title: string, yVec: number[], valVec: number[], color: string, unit: string) => {
-    if (!yVec || !valVec || yVec.length === 0) return null;
-
-    const minVal = Math.min(...valVec);
-    const maxVal = Math.max(...valVec);
-    const absMax = Math.max(Math.abs(minVal), Math.abs(maxVal), 0.001);
-
-    const chartW = 260;
-    const chartH = 120;
-    const pad = 20;
-
-    const mapPt = (yVal: number, vVal: number) => {
-      const L = yVec[yVec.length - 1] || 1;
-      const svgY = chartH - pad - (yVal / L) * (chartH - 2 * pad);
-      const svgX = chartW / 2 + (vVal / absMax) * (chartW / 2 - 2 * pad);
-      return { x: svgX, y: svgY };
-    };
-
-    const pts: string[] = [];
-    for (let i = 0; i < yVec.length; i++) {
-      const pt = mapPt(yVec[i], valVec[i]);
-      pts.push(`${pt.x.toFixed(1)},${pt.y.toFixed(1)}`);
-    }
-
-    const pathStr = `M ${pts.join(' L ')}`;
-
-    const zeroStart = mapPt(0, 0);
-    const zeroEnd = mapPt(yVec[yVec.length - 1], 0);
-
-    return (
-      <div style={{ marginTop: '0.8rem', background: 'rgba(0,0,0,0.25)', padding: '0.6rem', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.06)' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '6px' }}>
-          <span>{title}</span>
-          <strong style={{ color }}>{maxVal.toFixed(3)} {unit}</strong>
-        </div>
-        <div style={{ display: 'flex', justifyContent: 'center' }}>
-          <svg width={chartW} height={chartH} style={{ overflow: 'visible' }}>
-            <line 
-              x1={zeroStart.x} y1={zeroStart.y} 
-              x2={zeroEnd.x} y2={zeroEnd.y} 
-              stroke="rgba(255,255,255,0.15)" 
-              strokeWidth={1.5} 
-              strokeDasharray="2 2"
-            />
-            <path 
-              d={pathStr} 
-              fill="none" 
-              stroke={color} 
-              strokeWidth={2.5}
-            />
-            <text x={pad} y={chartH - 4} fill="var(--text-muted)" fontSize={8}>-{absMax.toFixed(2)}</text>
-            <text x={chartW - pad - 25} y={chartH - 4} fill="var(--text-muted)" fontSize={8}>+{absMax.toFixed(2)}</text>
-            <text x={chartW / 2 - 10} y={chartH - pad - 2} fill="var(--text-muted)" fontSize={8}>0</text>
-          </svg>
-        </div>
-      </div>
-    );
-  };
-
   const interpolateDiagramValue = (yVec: number[], valVec: number[], targetY: number): number => {
     if (!yVec || !valVec || yVec.length === 0) return 0;
     if (targetY <= yVec[0]) return valVec[0];
@@ -473,6 +360,17 @@ function App() {
     return 0;
   };
 
+  const getPieceNodeLabel = (pieceName: string, isEnd: boolean): string => {
+    if (!pieceName) return isEnd ? 'N2' : 'N1';
+    let hash = 0;
+    const str = pieceName + (isEnd ? "_end" : "_start");
+    for (let i = 0; i < str.length; i++) {
+      hash = str.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    const num = (Math.abs(hash) % 999) + 1;
+    return `N${num}`;
+  };
+
   const renderHorizontalDiagram = (
     title: string, 
     yVec: number[], 
@@ -480,7 +378,8 @@ function App() {
     color: string, 
     unit: string,
     isRuler = false,
-    pieceName = ""
+    pieceName = "",
+    baselinePosition: 'top' | 'bottom' | 'center' = 'center'
   ) => {
     if (!yVec || !valVec || yVec.length === 0) return null;
 
@@ -498,11 +397,25 @@ function App() {
     const plotH = svgH - padT - padB;
     
     const L = yVec[yVec.length - 1] || 1.0;
-    const yZero = padT + plotH / 2;
+
+    // Calculate baseline y coordinate (yZero) and mapping function based on baselinePosition
+    let yZero = padT + plotH / 2;
+    if (baselinePosition === 'top') {
+      yZero = padT + 5;
+    } else if (baselinePosition === 'bottom') {
+      yZero = svgH - padB - 5;
+    }
 
     const mapPt = (yVal: number, vVal: number) => {
       const x = padL + (yVal / L) * plotW;
-      const y = padT + plotH / 2 - (vVal / absMax) * (plotH / 2 - 10);
+      let y = yZero;
+      if (baselinePosition === 'top') {
+        y = yZero + (vVal / absMax) * (plotH - 10);
+      } else if (baselinePosition === 'bottom') {
+        y = yZero - (Math.abs(vVal) / absMax) * (plotH - 10);
+      } else {
+        y = yZero - (vVal / absMax) * (plotH / 2 - 10);
+      }
       return { x, y };
     };
 
@@ -545,14 +458,25 @@ function App() {
 
     const gridElements: any[] = [];
     const numDivs = 8;
+    
+    // Evaluate absolute max at these division points to highlight the maximum in red
+    const divisionVals: number[] = [];
     for (let i = 0; i <= numDivs; i++) {
       const yVal = (i / numDivs) * L;
-      const vVal = interpolateDiagramValue(yVec, valVec, yVal);
+      divisionVals.push(interpolateDiagramValue(yVec, valVec, yVal));
+    }
+    const divisionAbsVals = divisionVals.map(Math.abs);
+    const maxDivAbs = Math.max(...divisionAbsVals);
+
+    for (let i = 0; i <= numDivs; i++) {
+      const yVal = (i / numDivs) * L;
+      const vVal = divisionVals[i];
       const ptZero = mapPt(yVal, 0);
       const ptVal = mapPt(yVal, vVal);
       
       const isExtreme = i === 0 || i === numDivs;
-      
+      const isMaxAbs = Math.abs(vVal) === maxDivAbs && maxDivAbs > 0.001;
+
       gridElements.push(
         <g key={`grid-${i}`}>
           <line 
@@ -560,7 +484,7 @@ function App() {
             y1={isRuler ? padT + 10 : padT} 
             x2={ptZero.x} 
             y2={svgH - padB} 
-            stroke={isExtreme ? "rgba(255, 255, 255, 0.4)" : "rgba(255, 255, 255, 0.12)"} 
+            stroke={isExtreme ? "rgba(0, 0, 0, 0.25)" : "rgba(13, 148, 136, 0.25)"} 
             strokeWidth={isExtreme ? 1.5 : 1}
             strokeDasharray={isExtreme ? "none" : "2 2"} 
           />
@@ -573,20 +497,27 @@ function App() {
                 y2={ptVal.y} 
                 stroke={color} 
                 strokeWidth={1}
-                strokeDasharray="2 1" 
+                strokeDasharray="2 2" 
               />
-              <text 
-                x={ptVal.x - 2} 
-                y={ptVal.y + (vVal >= 0 ? -6 : 12)} 
-                fill="var(--text-muted)" 
-                fontSize={8.5} 
-                fontWeight={500}
-                style={{ userSelect: 'none' }}
-                textAnchor={vVal >= 0 ? "end" : "start"}
-                transform={`rotate(-90 ${ptVal.x} ${ptVal.y})`}
-              >
-                {vVal.toFixed(vVal === 0 ? 0 : 2)}
-              </text>
+              {(() => {
+                const isBelow = ptVal.y > ptZero.y;
+                const yText = ptZero.y + (isBelow ? 8 : -8);
+                const rotAngle = isBelow ? 90 : -90;
+                return (
+                  <text 
+                    x={ptZero.x + 3.5} 
+                    y={yText} 
+                    fill={isMaxAbs ? "#dc2626" : "#1d4ed8"} 
+                    fontSize={8.5} 
+                    fontWeight={isMaxAbs ? 700 : 500}
+                    style={{ userSelect: 'none' }}
+                    textAnchor="start"
+                    transform={`rotate(${rotAngle} ${ptZero.x + 3.5} ${yText})`}
+                  >
+                    {vVal.toFixed(vVal === 0 ? 0 : 2)}
+                  </text>
+                );
+              })()}
             </>
           )}
         </g>
@@ -594,8 +525,20 @@ function App() {
     }
 
     if (isRuler) {
+      const ticks: number[] = [0];
+      const step = L <= 1.2 ? 0.2 : 0.5;
+      let val = step;
+      while (val < L - 0.05) {
+        ticks.push(val);
+        val += step;
+      }
+      ticks.push(L);
+
+      const nodeStart = getPieceNodeLabel(pieceName, false);
+      const nodeEnd = getPieceNodeLabel(pieceName, true);
+
       return (
-        <div style={{ background: '#0f172a', padding: '6px 0', borderBottom: '1px solid rgba(255,255,255,0.08)', borderRadius: '6px 6px 0 0' }}>
+        <div style={{ background: '#ffffff', padding: '12px 0 6px 0', borderBottom: '1px solid #cbd5e1', borderRadius: '8px 8px 0 0' }}>
           <svg 
             width="100%" 
             height={svgH} 
@@ -604,29 +547,31 @@ function App() {
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
           >
-            <line x1={padL} y1={25} x2={svgW - padR} y2={25} stroke="#64748b" strokeWidth={1.5} />
-            <text x={padL - 10} y={15} fill="#94a3b8" fontSize={9.5} fontWeight={700} textAnchor="end">Inicio (0.00)</text>
-            <text x={svgW - padR + 10} y={15} fill="#94a3b8" fontSize={9.5} fontWeight={700} textAnchor="start">Fin ({L.toFixed(2)}m)</text>
+            <line x1={padL} y1={20} x2={svgW - padR} y2={20} stroke="#1e293b" strokeWidth={1.5} />
             
-            {gridElements}
-            
-            {(() => {
-              const elements = [];
-              const ticks = 4;
-              for (let i = 0; i <= ticks; i++) {
-                const yVal = (i / ticks) * L;
-                const pt = mapPt(yVal, 0);
-                elements.push(
-                  <g key={`tick-${i}`}>
-                    <line x1={pt.x} y1={20} x2={pt.x} y2={25} stroke="#64748b" strokeWidth={1.5} />
-                    <text x={pt.x} y={15} fill="#64748b" fontSize={9} fontWeight={600} textAnchor="middle">{yVal.toFixed(2)} m</text>
-                  </g>
-                );
-              }
-              return elements;
-            })()}
+            {ticks.map((tVal, idx) => {
+              const xPos = padL + (tVal / L) * plotW;
+              const isLast = idx === ticks.length - 1;
+              return (
+                <g key={`ruler-tick-${idx}`}>
+                  <line x1={xPos} y1={15} x2={xPos} y2={20} stroke="#1e293b" strokeWidth={1.5} />
+                  <text 
+                    x={xPos} 
+                    y={10} 
+                    fill="#0f172a" 
+                    fontSize={9} 
+                    fontWeight={700} 
+                    textAnchor="middle"
+                  >
+                    {tVal.toFixed(3)}{isLast ? " m" : ""}
+                  </text>
+                </g>
+              );
+            })}
 
-            <text x={padL + plotW / 2} y={38} fill="var(--primary)" fontSize={10} fontWeight={700} textAnchor="middle">» {pieceName} «</text>
+            <text x={padL} y={32} fill="#0f172a" fontSize={9.5} fontWeight={700} textAnchor="middle">{nodeStart}</text>
+            <text x={svgW - padR} y={32} fill="#0f172a" fontSize={9.5} fontWeight={700} textAnchor="middle">{nodeEnd}</text>
+            <text x={padL + plotW / 2} y={32} fill="#64748b" fontSize={9.5} fontWeight={700} textAnchor="middle">» {pieceName} «</text>
 
             {diagramCursorX !== null && (
               <line x1={diagramCursorX} y1={5} x2={diagramCursorX} y2={svgH} stroke="#ef4444" strokeWidth={1.2} strokeDasharray="3 3" />
@@ -637,23 +582,26 @@ function App() {
     }
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', background: '#0b0f19', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', background: '#ffffff', borderBottom: '1px solid #cbd5e1' }}>
         <div style={{ 
-          background: 'rgba(255,255,255,0.03)', 
+          background: '#f1f5f9', 
           padding: '6px 12px', 
           fontSize: '0.78rem', 
           fontWeight: 700, 
-          color: '#e2e8f0', 
+          color: '#334155', 
           borderLeft: `4px solid ${color}`,
+          borderBottom: '1px solid #cbd5e1',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center'
         }}>
-          <span>{title}</span>
-          <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Mín: <strong style={{ color: '#fff' }}>{minVal.toFixed(2)}</strong> | Máx: <strong style={{ color: '#fff' }}>{maxVal.toFixed(2)}</strong> {unit}</span>
+          <span>{title} | {unit}</span>
+          <span style={{ fontSize: '0.72rem', color: '#64748b' }}>
+            Mín: <strong style={{ color: '#0f172a' }}>{minVal.toFixed(2)}</strong> | Máx: <strong style={{ color: '#0f172a' }}>{maxVal.toFixed(2)}</strong> {unit}
+          </span>
         </div>
         
-        <div style={{ padding: '0.5rem 0' }}>
+        <div style={{ padding: '0.5rem 0', background: '#ffffff' }}>
           <svg 
             width="100%" 
             height={svgH} 
@@ -663,9 +611,14 @@ function App() {
             onMouseLeave={handleMouseLeave}
           >
             {gridElements}
-            <line x1={padL} y1={yZero} x2={svgW - padR} y2={yZero} stroke="#64748b" strokeWidth={1.5} />
-            <path d={pathArea} fill={color} fillOpacity={0.12} stroke="none" />
+            
+            <line x1={padL} y1={yZero} x2={svgW - padR} y2={yZero} stroke="#1e3a8a" strokeWidth={1.5} />
+            <rect x={padL - 2} y={yZero - 2} width={4} height={4} fill="#1e3a8a" />
+            <rect x={svgW - padR - 2} y={yZero - 2} width={4} height={4} fill="#1e3a8a" />
+            
+            <path d={pathArea} fill={color} fillOpacity={0.15} stroke="none" />
             <path d={pathLine} fill="none" stroke={color} strokeWidth={2} />
+            
             {pts.length > 0 && (
               <>
                 <circle cx={pts[0].x} cy={pts[0].y} r={3} fill={color} />
@@ -676,10 +629,10 @@ function App() {
             {diagramCursorX !== null && (
               <g>
                 <line x1={diagramCursorX} y1={0} x2={diagramCursorX} y2={svgH} stroke="#ef4444" strokeWidth={1.2} strokeDasharray="3 3" />
-                <circle cx={cursorPt.x} cy={cursorPt.y} r={4.5} fill="#ef4444" stroke="#fff" strokeWidth={1.5} />
-                <g transform={`translate(${cursorPt.x + (cursorPt.x > svgW - 100 ? -90 : 10)}, ${Math.max(15, Math.min(svgH - 20, cursorPt.y - 10))})`}>
-                  <rect width="80" height="20" rx="3" fill="rgba(239, 68, 68, 0.95)" stroke="#fff" strokeWidth={0.5} />
-                  <text x="40" y="13" fill="#fff" fontSize={9.5} fontWeight={700} textAnchor="middle">
+                <rect x={cursorPt.x - 2.5} y={cursorPt.y - 2.5} width={5} height={5} fill="#d946ef" stroke="#ffffff" strokeWidth={1} />
+                <g transform={`translate(${cursorPt.x + (cursorPt.x > svgW - 100 ? -75 : 10)}, ${Math.max(15, Math.min(svgH - 20, cursorPt.y - 9))})`}>
+                  <rect width="65" height="18" rx="2" fill="#ffffff" stroke="#cbd5e1" strokeWidth={1} style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.1))' }} />
+                  <text x="32.5" y="12" fill="#0f172a" fontSize={9} fontWeight={700} textAnchor="middle">
                     {cursorVal.toFixed(2)} {unit}
                   </text>
                 </g>
@@ -2394,21 +2347,24 @@ function App() {
                               </div>
                             </div>
 
-                            {/* Botón de calcular */}
+                            {/* Botón para ver diagramas detallados */}
                             <button
                               type="button"
-                              onClick={handleExecuteCalculation}
-                              disabled={isCalculating}
+                              onClick={() => {
+                                if (!openDiagramTabs.includes(piece.id)) {
+                                  setOpenDiagramTabs([...openDiagramTabs, piece.id]);
+                                }
+                                setActiveGraphTab(`diagram-${piece.id}`);
+                              }}
                               className="btn-calculate"
                               style={{ 
                                 margin: 0, 
-                                background: 'linear-gradient(135deg, #df9c2c 0%, #a16207 100%)', 
-                                opacity: isCalculating ? 0.7 : 1,
-                                cursor: isCalculating ? 'wait' : 'pointer'
+                                background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)', 
+                                cursor: 'pointer'
                               }}
                             >
                               <TrendingUp size={16} style={{ display: 'inline-block', verticalAlign: 'text-bottom', marginRight: '4px' }} />
-                              {isCalculating ? 'Calculando...' : 'Ejecutar Cálculo Estructural'}
+                              Ver Diagramas Detallados
                             </button>
 
                             {/* Error de cálculo */}
@@ -2508,15 +2464,6 @@ function App() {
                                   </table>
                                 </div>
 
-                                {/* Diagramas estructurales */}
-                                <div style={{ marginTop: '0.5rem' }}>
-                                  <h4 style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '0.25rem' }}>
-                                    Diagramas Estructurales
-                                  </h4>
-                                  {renderSVGChart('Momento Flector (M)', calcResult.diagram_y, calcResult.diagram_M, '#df9c2c', 'kNm')}
-                                  {renderSVGChart('Esfuerzo Cortante (V)', calcResult.diagram_y, calcResult.diagram_V, '#15c2ec', 'kN')}
-                                  {renderSVGChart('Flecha Horizontal (w)', calcResult.diagram_y, calcResult.diagram_defl, '#a855f7', 'mm')}
-                                </div>
 
                               </div>
                             )}
@@ -3526,11 +3473,20 @@ function App() {
                       </table>
                     </div>
 
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '1rem', background: '#0f172a', border: '1px solid var(--border-card)', borderRadius: '8px', overflow: 'hidden' }}>
-                      {renderHorizontalDiagram('Regla de Medida', pRes.diagram_y, pRes.diagram_M, '#64748b', 'm', true, piece.name)}
-                      {renderHorizontalDiagram('Deformación Horizontal (w)', pRes.diagram_y, pRes.diagram_dz, '#a855f7', 'mm')}
-                      {renderHorizontalDiagram('Momento Flector (M)', pRes.diagram_y, pRes.diagram_M, '#df9c2c', 'kNm')}
-                      {renderHorizontalDiagram('Esfuerzo Cortante (V)', pRes.diagram_y, pRes.diagram_V, '#15c2ec', 'kN')}
+                    <div style={{ 
+                      display: 'flex', 
+                      flexDirection: 'column', 
+                      marginTop: '1rem', 
+                      background: '#ffffff', 
+                      border: '1px solid #cbd5e1', 
+                      borderRadius: '8px', 
+                      overflow: 'hidden',
+                      boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)'
+                    }}>
+                      {renderHorizontalDiagram('Regla de Medida', pRes.diagram_y, pRes.diagram_M, '#1e293b', 'm', true, piece.name)}
+                      {renderHorizontalDiagram('Deformaciones locales | w', pRes.diagram_y, pRes.diagram_dz, '#ea580c', 'mm', false, '', 'top')}
+                      {renderHorizontalDiagram('Esfuerzos internos | M', pRes.diagram_y, pRes.diagram_M, '#ca8a04', 'kNm', false, '', 'center')}
+                      {renderHorizontalDiagram('Esfuerzos internos | V', pRes.diagram_y, pRes.diagram_V, '#0891b2', 'kN', false, '', 'center')}
                     </div>
                   </>
                 )}
