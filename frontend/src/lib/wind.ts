@@ -57,8 +57,8 @@ export const ASPEREZA_LABEL: Record<TerrainCategory, string> = {
 
 export const DEFAULT_WIND_ZONE: WindZone = 'A';
 export const DEFAULT_TERRAIN: TerrainCategory = 'IV';
-/** Cp por defecto en zona A para fachadas. */
-export const DEFAULT_CP = 0.8;
+/** Cp fijo = 1.2 (zona de presión A en fachadas, CTE DB-SE-AE). */
+export const DEFAULT_CP = 1.2;
 /** Altura máxima del edificio por defecto, en metros. */
 export const DEFAULT_BUILDING_HEIGHT_M = 10.0;
 /** Carga muerta adicional por defecto, en kg/m². */

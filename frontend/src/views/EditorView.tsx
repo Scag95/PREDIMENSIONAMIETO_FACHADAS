@@ -36,6 +36,7 @@ import {
   DEFAULT_BUILDING_HEIGHT_M,
   DEFAULT_CP,
   DEFAULT_TERRAIN,
+  DEFAULT_WIND_ZONE,
   FIXED_SERVICE_CLASS,
 } from '../lib/wind';
 import { solveFacade, SOLVER_BASE_URL } from '../lib/api';
@@ -48,6 +49,7 @@ export function EditorView() {
   const [projectName, setProjectName] = useState('Panel sin nombre');
   const [buildingHeight, setBuildingHeight] = useState(DEFAULT_BUILDING_HEIGHT_M);
   const [windLoads, setWindLoads] = useState<WindLoadsState>({
+    zone: DEFAULT_WIND_ZONE,
     terrain: DEFAULT_TERRAIN,
     cp: DEFAULT_CP,
     additionalDeadLoad: DEFAULT_ADDITIONAL_DEAD_LOAD_KGM2,
@@ -64,7 +66,7 @@ export function EditorView() {
   // — así la vista de resultados puede detectar si quedó obsoleto.
   useEffect(() => {
     const wind: WindParams = {
-      zone: 'A',
+      zone: windLoads.zone,
       terrain: windLoads.terrain,
       cp: windLoads.cp,
       buildingHeight,
@@ -97,7 +99,7 @@ export function EditorView() {
       panel.commit();
       // 2) Construimos los inputs del solver.
       const wind: WindParams = {
-        zone: 'A',
+        zone: windLoads.zone,
         terrain: windLoads.terrain,
         cp: windLoads.cp,
         buildingHeight,
@@ -149,6 +151,7 @@ export function EditorView() {
     setProjectName('Panel sin nombre');
     setBuildingHeight(DEFAULT_BUILDING_HEIGHT_M);
     setWindLoads({
+      zone: DEFAULT_WIND_ZONE,
       terrain: DEFAULT_TERRAIN,
       cp: DEFAULT_CP,
       additionalDeadLoad: DEFAULT_ADDITIONAL_DEAD_LOAD_KGM2,

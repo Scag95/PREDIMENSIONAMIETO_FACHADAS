@@ -2,9 +2,9 @@
  * WindLoadsSection — parámetros de viento y cargas según CTE.
  *
  * Acuerdos del proyecto:
- *  - Zona eólica fija = A (información meramente visible, no editable).
- *  - Aspereza I‥V editable (afecta al Ce).
- *  - Coeficiente Cp con valor por defecto 0.8 (zona A) editable.
+ *  - Zona eólica editable (A / B / C) — afecta a qb.
+ *  - Aspereza I‥V editable — afecta al Ce.
+ *  - Cp fijo = 1.2 (zona de presión A en fachadas, CTE DB-SE-AE).
  *  - Cargas adicionales por defecto 62 kg/m², editable.
  *  - Flecha admisible L/200 fija (informativa).
  *  - Clase de servicio fija a 2 (informativa).
@@ -21,11 +21,13 @@ import {
   ASPEREZA_LABEL,
   DEFAULT_DEFLECTION_LIMIT_DENOM,
   FIXED_SERVICE_CLASS,
+  QB_BY_ZONE,
   windAtHeight,
 } from '../../../lib/wind';
-import type { TerrainCategory } from '../../../types';
+import type { TerrainCategory, WindZone } from '../../../types';
 
 export interface WindLoadsState {
+  zone: WindZone;
   terrain: TerrainCategory;
   cp: number;
   additionalDeadLoad: number;
@@ -37,6 +39,12 @@ export interface WindLoadsSectionProps {
   onChange: (patch: Partial<WindLoadsState>) => void;
 }
 
+const WIND_ZONE_OPTIONS: { value: WindZone; label: string; sub: string }[] = [
+  { value: 'A', label: 'Zona A', sub: `qb = ${QB_BY_ZONE.A} kN/m²` },
+  { value: 'B', label: 'Zona B', sub: `qb = ${QB_BY_ZONE.B} kN/m²` },
+  { value: 'C', label: 'Zona C', sub: `qb = ${QB_BY_ZONE.C} kN/m²` },
+];
+
 export function WindLoadsSection({
   state,
   buildingHeight,
@@ -47,24 +55,33 @@ export function WindLoadsSection({
   const qeMax = useMemo(
     () =>
       windAtHeight(
-        { zone: 'A', terrain: state.terrain, cp: state.cp, buildingHeight },
+        {
+          zone: state.zone,
+          terrain: state.terrain,
+          cp: state.cp,
+          buildingHeight,
+        },
         buildingHeight,
       ).qe,
-    [state.terrain, state.cp, buildingHeight],
+    [state.zone, state.terrain, state.cp, buildingHeight],
   );
 
   return (
     <section style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
       <SectionHeader title="Viento y cargas" hint="CTE DB-SE-AE" />
 
-      <Field label="Zona eólica" hint="Fija en este proyecto" locked>
+      <Field label="Zona eólica" hint="Presión dinámica del CTE">
         {(id) => (
           <Select
             id={id}
-            value="A"
-            disabled
-            locked
-            options={[{ value: 'A', label: 'Zona A' }]}
+            value={state.zone}
+            onChange={(e) =>
+              onChange({ zone: e.target.value as WindZone })
+            }
+            options={WIND_ZONE_OPTIONS.map((o) => ({
+              value: o.value,
+              label: `${o.label}  ·  ${o.sub}`,
+            }))}
           />
         )}
       </Field>
@@ -85,15 +102,16 @@ export function WindLoadsSection({
         )}
       </Field>
 
-      <Field label="Coef. de presión Cp" hint="Típico 0.8 en zona A">
+      <Field label="Coef. de presión Cp" hint="Zona de presión A en fachadas" locked>
         {(id) => (
           <NumberInput
             id={id}
             value={state.cp}
-            onChange={(v) => onChange({ cp: v })}
+            onChange={() => undefined}
             min={0.3}
             max={1.5}
             step={0.05}
+            locked
           />
         )}
       </Field>
