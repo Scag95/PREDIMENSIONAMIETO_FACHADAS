@@ -19,7 +19,7 @@ import {
   ELEMENT_ORDER,
   WOOD_MATERIALS,
   presetsFor,
-  sectionLabel,
+  sectionFullLabel,
 } from '../../../lib/sections';
 import type { SectionConfig, SectionElement, WoodMaterial } from '../../../types';
 import type { UsePanelDraft } from '../../../hooks/usePanelDraft';
@@ -81,11 +81,24 @@ function ElementRow({
   function handlePreset(label: string) {
     if (label === '') return; // sentinel "Personalizada"
     const preset = presets.find((p) => p.label === label);
-    if (preset) onPatch({ b: preset.b, h: preset.h });
+    if (!preset) return;
+    onPatch({
+      b: preset.b,
+      h: preset.h,
+      isDouble: preset.isDouble ?? false,
+    });
   }
 
-  const currentPresetLabel = sectionLabel(section);
-  const hasPresetMatch = presets.some((p) => p.label === currentPresetLabel);
+  // Match estructural (b, h, isDouble) → la etiqueta puede incluir
+  // el sufijo "doble" y no coincidiría con un string equality.
+  const currentPreset = presets.find(
+    (p) =>
+      p.b === section.b &&
+      p.h === section.h &&
+      Boolean(p.isDouble) === Boolean(section.isDouble),
+  );
+  const hasPresetMatch = Boolean(currentPreset);
+  const currentPresetLabel = currentPreset?.label ?? '';
 
   return (
     <li
@@ -137,8 +150,7 @@ function ElementRow({
             fontWeight: 500,
           }}
         >
-          {section.b}×{section.h} · {section.material}
-          {section.isDouble ? ' (×2)' : ''}
+          {sectionFullLabel(section)}
         </span>
         <span
           aria-hidden

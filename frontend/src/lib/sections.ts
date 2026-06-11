@@ -2,11 +2,18 @@
  * Catálogo de secciones de madera + defaults para el predimensionador.
  *
  * Material por defecto: **C22** (madera aserrada) según acuerdo con el usuario.
- * Escuadrías comerciales habituales en sistemas de entramado ligero
- * (Plataforma / Balloon): 45×95, 45×120, 45×145, 45×170, 45×195, 60×120, 60×140,
- * 70×140, 70×145, 90×140, 90×195, 120×120…
  *
- * Las dimensiones (b, h) son en milímetros.
+ * Catálogo cerrado de escuadrías acordado con el usuario (en mm):
+ *   - 90×90
+ *   - 90×140
+ *   - 140×140
+ *   - 180×140 doble (= 2 × 90×140 solidarizadas)
+ *
+ * Defaults por elemento:
+ *   - **testero** → 140×140 mm (viga de borde superior, más cargada)
+ *   - resto      → 90×140 mm (montantes, dintel, alfeizar, durmiente)
+ *
+ * Las dimensiones (`b`, `h`) son en milímetros.
  */
 
 import type {
@@ -37,67 +44,48 @@ export const DEFAULT_MATERIAL: WoodMaterial = 'C22';
 // ─────────────────────────────────────────────────────────────────────────────
 
 export interface SectionPreset {
-  /** Etiqueta canónica: "45×95". */
+  /** Etiqueta canónica: "90×140" o "180×140 doble". */
   label: string;
   b: number;
   h: number;
+  /**
+   * Si `true`, la pieza se ejecuta como **doble** (dos escuadrías solidarizadas).
+   * Para las presets con `isDouble: true`, `b` es la escuadría individual;
+   * el ancho efectivo es `b × 2` y la etiqueta lo refleja (p.ej. "180×140 doble").
+   */
+  isDouble?: boolean;
 }
 
-/** Escuadrías habituales para montantes (verticales). */
-export const STUD_PRESETS: readonly SectionPreset[] = [
-  { label: '45×95', b: 45, h: 95 },
-  { label: '45×120', b: 45, h: 120 },
-  { label: '45×145', b: 45, h: 145 },
-  { label: '45×170', b: 45, h: 170 },
-  { label: '45×195', b: 45, h: 195 },
-  { label: '60×120', b: 60, h: 120 },
-  { label: '60×140', b: 60, h: 140 },
-  { label: '70×140', b: 70, h: 140 },
-  { label: '70×145', b: 70, h: 145 },
-  { label: '90×140', b: 90, h: 140 },
-  { label: '90×195', b: 90, h: 195 },
+/**
+ * Catálogo cerrado. Los cuatro valores son los únicos que el usuario puede
+ * elegir desde el selector; cualquier otro valor numérico cuenta como
+ * "Personalizada" y se introduce a mano en los inputs `b` / `h`.
+ */
+export const SECTION_PRESETS: readonly SectionPreset[] = [
+  { label: '90×90',        b: 90,  h: 90  },
+  { label: '90×140',       b: 90,  h: 140 },
+  { label: '140×140',      b: 140, h: 140 },
+  { label: '180×140 doble', b: 90,  h: 140, isDouble: true },
 ] as const;
 
-/** Escuadrías habituales para durmientes / testeros / dinteles (horizontales). */
-export const BEAM_PRESETS: readonly SectionPreset[] = [
-  { label: '45×120', b: 45, h: 120 },
-  { label: '45×145', b: 45, h: 145 },
-  { label: '45×195', b: 45, h: 195 },
-  { label: '60×140', b: 60, h: 140 },
-  { label: '70×145', b: 70, h: 145 },
-  { label: '90×140', b: 90, h: 140 },
-  { label: '90×195', b: 90, h: 195 },
-  { label: '120×120', b: 120, h: 120 },
-  { label: '120×140', b: 120, h: 140 },
-] as const;
-
-/** Devuelve los presets aplicables a un elemento estructural concreto. */
-export function presetsFor(element: SectionElement): readonly SectionPreset[] {
-  switch (element) {
-    case 'durmiente':
-    case 'testero':
-    case 'dintel':
-    case 'alfeizar':
-      return BEAM_PRESETS;
-    case 'jamba':
-    case 'largo':
-    case 'corto':
-      return STUD_PRESETS;
-  }
+/**
+ * Catálogo disponible para un elemento estructural concreto.
+ * En esta app todos los elementos comparten el mismo catálogo cerrado.
+ */
+export function presetsFor(_element: SectionElement): readonly SectionPreset[] {
+  return SECTION_PRESETS;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Defaults por elemento
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** Sección por defecto para un elemento dado (C22, 45×145). */
-export function defaultSection(_element: SectionElement): SectionConfig {
-  return {
-    b: 45,
-    h: 145,
-    material: DEFAULT_MATERIAL,
-    isDouble: false,
-  };
+/** Sección por defecto para un elemento dado (todas en C22). */
+export function defaultSection(element: SectionElement): SectionConfig {
+  if (element === 'testero') {
+    return { b: 140, h: 140, material: DEFAULT_MATERIAL, isDouble: false };
+  }
+  return { b: 90, h: 140, material: DEFAULT_MATERIAL, isDouble: false };
 }
 
 /** Estructura completa de secciones por defecto para un panel nuevo. */
@@ -149,22 +137,36 @@ export const ELEMENT_ORDER: readonly SectionElement[] = [
 ] as const;
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Búsqueda
+// Búsqueda y etiquetado
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** Encuentra el preset con `b` y `h` exactos en cualquier catálogo. */
-export function findPreset(b: number, h: number): SectionPreset | undefined {
-  const all: SectionPreset[] = [...STUD_PRESETS, ...BEAM_PRESETS];
-  return all.find((p) => p.b === b && p.h === h);
+/**
+ * Encuentra el preset con `b`, `h` e `isDouble` exactos.
+ * Importante: el `b` del preset es la escuadría individual (90 para el doble),
+ * no el ancho efectivo ya duplicado.
+ */
+export function findPreset(
+  b: number,
+  h: number,
+  isDouble: boolean = false,
+): SectionPreset | undefined {
+  return SECTION_PRESETS.find(
+    (p) => p.b === b && p.h === h && Boolean(p.isDouble) === isDouble,
+  );
 }
 
-/** "45×145" para una sección dada. */
+/**
+ * "90×140" o "180×140" si la pieza es doble (se duplica el ancho).
+ * Esta etiqueta coincide con la del catálogo, lo que permite
+ * matchear `sectionLabel(section) === preset.label` cuando aplica.
+ */
 export function sectionLabel(section: SectionConfig): string {
-  return `${section.b}×${section.h}`;
+  const b = section.isDouble ? section.b * 2 : section.b;
+  return `${b}×${section.h}`;
 }
 
-/** "45×145 · C22 (doble)" — etiqueta con material y modificadores. */
+/** "90×140 · C22" o "180×140 · C22 doble" si la pieza es doble. */
 export function sectionFullLabel(section: SectionConfig): string {
   const base = `${sectionLabel(section)} · ${section.material}`;
-  return section.isDouble ? `${base} (doble)` : base;
+  return section.isDouble ? `${base} doble` : base;
 }
