@@ -13,7 +13,7 @@
  * la vista de editor) y se muestra un sello "Cálculo guardado".
  */
 
-import { RotateCcw, Hammer, ArrowLeft, RefreshCw, CheckCheck } from 'lucide-react';
+import { RotateCcw, Hammer, ArrowLeft, RefreshCw, CheckCheck, SlidersHorizontal } from 'lucide-react';
 
 import { Button, StatusPill, type StatusPillVariant } from '../ui';
 
@@ -33,6 +33,9 @@ export interface TopbarProps {
   onCalculate: () => void;
   onReset?: () => void;
   onBackToEditor?: () => void;
+  /** Si se pasa, muestra el botón "Avanzado" que abre/cierra el cajón. */
+  advancedOpen?: boolean;
+  onAdvancedToggle?: () => void;
 }
 
 const STATUS_LABEL: Record<TopbarProps['status'], string> = {
@@ -61,6 +64,8 @@ export function Topbar({
   onCalculate,
   onReset,
   onBackToEditor,
+  advancedOpen,
+  onAdvancedToggle,
 }: TopbarProps) {
   const isResults = mode === 'results';
   const isProjectReadonly = isResults || !onProjectNameChange;
@@ -179,6 +184,28 @@ export function Topbar({
           </>
         ) : (
           <>
+            {onAdvancedToggle && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onAdvancedToggle}
+                disabled={isCalculating}
+                aria-expanded={advancedOpen}
+                aria-controls="advanced-drawer"
+                style={
+                  advancedOpen
+                    ? {
+                        background: 'var(--primary-glow)',
+                        color: 'var(--primary)',
+                        borderColor: 'var(--primary)',
+                      }
+                    : undefined
+                }
+                leftIcon={<SlidersHorizontal size={14} />}
+              >
+                Avanzado
+              </Button>
+            )}
             <Button
               variant="ghost"
               size="sm"

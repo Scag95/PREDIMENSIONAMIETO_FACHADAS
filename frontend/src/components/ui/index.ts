@@ -13,3 +13,7 @@ export { Select, type SelectProps, type SelectOption } from './Select';
 export { Checkbox, type CheckboxProps } from './Checkbox';
 export { StatusPill, type StatusPillProps, type StatusPillVariant } from './StatusPill';
 export { Card, type CardProps, type CardVariant } from './Card';
+export {
+  ResizableDivider,
+  type ResizableDividerProps,
+} from './ResizableDivider';

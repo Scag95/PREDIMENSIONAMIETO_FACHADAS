@@ -24,7 +24,17 @@ export interface EditorPanelProps {
   onBuildingHeightChange: (value: number) => void;
   windLoads: WindLoadsState;
   onWindLoadsChange: (patch: Partial<WindLoadsState>) => void;
+  /**
+   * Ancho del sidebar en píxeles. Controlado por el padre para que
+   * el divisor pueda arrastrar y redimensionarlo. Por defecto 340.
+   */
+  width?: number;
 }
+
+export const EDITOR_PANEL_DEFAULT_WIDTH = 340;
+export const EDITOR_PANEL_MIN_WIDTH = 280;
+export const EDITOR_PANEL_MAX_WIDTH = 600;
+export const EDITOR_PANEL_SNAP = 20;
 
 export function EditorPanel({
   panel,
@@ -32,6 +42,7 @@ export function EditorPanel({
   onBuildingHeightChange,
   windLoads,
   onWindLoadsChange,
+  width = EDITOR_PANEL_DEFAULT_WIDTH,
 }: EditorPanelProps) {
   // Mapeo error → field para que cada sección reciba solo los errores que
   // le competen. Útil para resaltar inputs en rojo sin acoplamiento.
@@ -39,8 +50,9 @@ export function EditorPanel({
 
   return (
     <aside
+      id="editor-sidebar"
       style={{
-        width: 340,
+        width,
         flexShrink: 0,
         background: 'var(--bg-card)',
         borderRight: '1px solid var(--border-card)',
@@ -50,6 +62,11 @@ export function EditorPanel({
         flexDirection: 'column',
         gap: '1.25rem',
         padding: '1rem 1rem 6rem',
+        // Transición sólo cuando NO se está arrastrando desde fuera.
+        // El divisor emite el cambio sincronizado al pixel, así que
+        // no parpadea; esta transición es para futuros cambios suaves
+        // (p.ej. reset a default).
+        transition: 'width 0.18s cubic-bezier(0.4, 0, 0.2, 1)',
       }}
       aria-label="Panel de entradas"
     >

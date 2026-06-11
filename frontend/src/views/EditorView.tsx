@@ -28,8 +28,20 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { Topbar } from '../components/topbar';
-import { EditorPanel, CanvasArea } from '../components/editor';
+import {
+  EditorPanel,
+  CanvasArea,
+  AdvancedDrawer,
+  type AdvancedTab,
+} from '../components/editor';
 import type { WindLoadsState } from '../components/editor';
+import { ResizableDivider } from '../components/ui';
+import {
+  EDITOR_PANEL_DEFAULT_WIDTH,
+  EDITOR_PANEL_MAX_WIDTH,
+  EDITOR_PANEL_MIN_WIDTH,
+  EDITOR_PANEL_SNAP,
+} from '../components/editor/EditorPanel';
 import { usePanelDraft } from '../hooks/usePanelDraft';
 import {
   DEFAULT_ADDITIONAL_DEAD_LOAD_KGM2,
@@ -45,6 +57,49 @@ import { solveFacade, SOLVER_BASE_URL } from '../lib/api';
 import { resultStore } from '../state/resultStore';
 import { navigate } from '../lib/nav';
 import type { LoadParams, WindParams } from '../types';
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Persistencia UI (ancho del sidebar + estado del cajón de avanzados)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const STORAGE_SIDEBAR_WIDTH = 'lignumtech.editor.sidebar.width';
+const STORAGE_ADVANCED_OPEN = 'lignumtech.editor.advanced.open';
+const STORAGE_ADVANCED_TAB = 'lignumtech.editor.advanced.tab';
+
+function loadSidebarWidth(): number {
+  if (typeof window === 'undefined') return EDITOR_PANEL_DEFAULT_WIDTH;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_SIDEBAR_WIDTH);
+    if (raw === null) return EDITOR_PANEL_DEFAULT_WIDTH;
+    const n = Number.parseInt(raw, 10);
+    if (!Number.isFinite(n)) return EDITOR_PANEL_DEFAULT_WIDTH;
+    return Math.max(
+      EDITOR_PANEL_MIN_WIDTH,
+      Math.min(EDITOR_PANEL_MAX_WIDTH, n),
+    );
+  } catch {
+    return EDITOR_PANEL_DEFAULT_WIDTH;
+  }
+}
+
+function loadAdvancedOpen(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(STORAGE_ADVANCED_OPEN) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function loadAdvancedTab(): AdvancedTab {
+  if (typeof window === 'undefined') return 'material';
+  try {
+    const raw = window.localStorage.getItem(STORAGE_ADVANCED_TAB);
+    return raw === 'wind' ? 'wind' : 'material';
+  } catch {
+    return 'material';
+  }
+}
 
 export function EditorView() {
   const panel = usePanelDraft();
@@ -62,8 +117,44 @@ export function EditorView() {
   const [hasCalculated, setHasCalculated] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  // Estado UI: ancho del sidebar y cajón de opciones avanzadas.
+  // Ambos se persisten en localStorage para sobrevivir recargas.
+  const [sidebarWidth, setSidebarWidth] = useState<number>(loadSidebarWidth);
+  const [advancedOpen, setAdvancedOpen] = useState<boolean>(loadAdvancedOpen);
+  const [advancedTab, setAdvancedTab] = useState<AdvancedTab>(loadAdvancedTab);
+
   function patchWindLoads(patch: Partial<WindLoadsState>) {
     setWindLoads((prev) => ({ ...prev, ...patch }));
+  }
+
+  function toggleAdvanced() {
+    setAdvancedOpen((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(STORAGE_ADVANCED_OPEN, next ? '1' : '0');
+      } catch {
+        // ignorar
+      }
+      return next;
+    });
+  }
+
+  function closeAdvanced() {
+    setAdvancedOpen(false);
+    try {
+      window.localStorage.setItem(STORAGE_ADVANCED_OPEN, '0');
+    } catch {
+      // ignorar
+    }
+  }
+
+  function changeAdvancedTab(tab: AdvancedTab) {
+    setAdvancedTab(tab);
+    try {
+      window.localStorage.setItem(STORAGE_ADVANCED_TAB, tab);
+    } catch {
+      // ignorar
+    }
   }
 
   // Publicamos el draft del editor en el store compartido en cada cambio
@@ -189,6 +280,23 @@ export function EditorView() {
         isCalculating={isCalculating}
         onCalculate={handleCalculate}
         onReset={handleReset}
+        advancedOpen={advancedOpen}
+        onAdvancedToggle={toggleAdvanced}
+      />
+
+      <AdvancedDrawer
+        open={advancedOpen}
+        activeTab={advancedTab}
+        onActiveTabChange={changeAdvancedTab}
+        onClose={closeAdvanced}
+        currentMaterial={panel.draft.sections.durmiente.material}
+        wind={{
+          zone: windLoads.zone,
+          terrain: windLoads.terrain,
+          facadeZone: windLoads.facadeZone,
+          returnPeriod: windLoads.returnPeriod,
+          buildingHeight,
+        }}
       />
 
       {panel.firstError && (
@@ -252,6 +360,17 @@ export function EditorView() {
           onBuildingHeightChange={setBuildingHeight}
           windLoads={windLoads}
           onWindLoadsChange={patchWindLoads}
+          width={sidebarWidth}
+        />
+        <ResizableDivider
+          width={sidebarWidth}
+          onWidthChange={setSidebarWidth}
+          min={EDITOR_PANEL_MIN_WIDTH}
+          max={EDITOR_PANEL_MAX_WIDTH}
+          snap={EDITOR_PANEL_SNAP}
+          defaultWidth={EDITOR_PANEL_DEFAULT_WIDTH}
+          storageKey={STORAGE_SIDEBAR_WIDTH}
+          controlsId="editor-sidebar"
         />
         <CanvasArea panel={panel.draft} />
       </main>

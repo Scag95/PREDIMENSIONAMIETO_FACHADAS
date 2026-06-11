@@ -8,6 +8,11 @@
 export { EditorPanel, type EditorPanelProps } from './EditorPanel';
 export { CanvasArea, type CanvasAreaProps } from './CanvasArea';
 export { SectionHeader, type SectionHeaderProps } from './SectionHeader';
+export {
+  AdvancedDrawer,
+  type AdvancedDrawerProps,
+  type AdvancedTab,
+} from './AdvancedDrawer';
 
 export { PanelSection } from './sections/PanelSection';
 export { OpeningsSection } from './sections/OpeningsSection';
