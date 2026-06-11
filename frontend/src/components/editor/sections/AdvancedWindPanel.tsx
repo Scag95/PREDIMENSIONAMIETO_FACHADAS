@@ -643,6 +643,19 @@ interface ProfileCardProps {
 }
 
 function ProfileCard({ rows, facadeZone, buildingHeight }: ProfileCardProps) {
+  // Inyectamos un punto sintético en h=0 con qe=0 para que las curvas
+  // arranquen siempre desde el origen (0,0) en la esquina inferior izquierda.
+  const rowsWithOrigin = useMemo(
+    () => [
+      {
+        h: 0,
+        qe: { A: 0, B: 0, C: 0, D: 0 },
+      },
+      ...rows,
+    ],
+    [rows],
+  );
+
   // Calculamos máximo del eje X considerando las 4 zonas
   const maxQe = useMemo(() => {
     let m = 0;
@@ -755,17 +768,17 @@ function ProfileCard({ rows, facadeZone, buildingHeight }: ProfileCardProps) {
           {/* Curvas por zona */}
           {FACADE_ZONES.map((fz) => {
             const isActive = fz === facadeZone;
-            const points = rows
+            const points = rowsWithOrigin
               .map((r) => `${padding.left + xScale(r.qe[fz])},${yScale(r.h)}`)
               .join(' ');
-            if (rows.length < 2) return null;
+            if (rowsWithOrigin.length < 2) return null;
             // área debajo
             const areaPath =
               `M ${padding.left},${yScale(0)} ` +
-              rows
+              rowsWithOrigin
                 .map((r) => `L ${padding.left + xScale(r.qe[fz])},${yScale(r.h)}`)
                 .join(' ') +
-              ` L ${padding.left},${yScale(rows[rows.length - 1].h)} Z`;
+              ` L ${padding.left},${yScale(rowsWithOrigin[rowsWithOrigin.length - 1].h)} Z`;
             return (
               <g key={fz}>
                 {isActive && (
@@ -778,7 +791,7 @@ function ProfileCard({ rows, facadeZone, buildingHeight }: ProfileCardProps) {
                   strokeWidth={isActive ? 2.4 : 1.2}
                   opacity={isActive ? 1 : 0.55}
                 />
-                {/* Puntos por nodo */}
+                {/* Puntos por nodo (omitimos el sintético h=0) */}
                 {rows.map((r) => (
                   <circle
                     key={`${fz}-${r.h}`}

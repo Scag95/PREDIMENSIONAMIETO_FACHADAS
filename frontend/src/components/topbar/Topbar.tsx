@@ -76,21 +76,21 @@ export function Topbar({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        gap: 16,
-        padding: '0.75rem 1.25rem',
+        gap: 12,
+        padding: '0.4rem 0.9rem',
         background: 'var(--bg-card)',
         borderBottom: '1px solid var(--border-card)',
         boxShadow: 'var(--shadow-sm)',
         flexWrap: 'wrap',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 0 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
         <Brand />
         <div
           aria-hidden
           style={{
             width: 1,
-            height: 28,
+            height: 20,
             background: 'var(--border-card)',
           }}
         />
@@ -98,13 +98,13 @@ export function Topbar({
           <div
             aria-label="Nombre del proyecto"
             style={{
-              fontSize: '0.95rem',
+              fontSize: '0.85rem',
               fontWeight: 500,
               color: 'var(--text-primary)',
-              minWidth: 180,
-              maxWidth: 360,
-              padding: '0.25rem 0.4rem',
-              borderRadius: 6,
+              minWidth: 160,
+              maxWidth: 320,
+              padding: '0.15rem 0.35rem',
+              borderRadius: 5,
               whiteSpace: 'nowrap',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
@@ -123,13 +123,13 @@ export function Topbar({
               border: 'none',
               outline: 'none',
               font: 'inherit',
-              fontSize: '0.95rem',
+              fontSize: '0.85rem',
               fontWeight: 500,
               color: 'var(--text-primary)',
-              minWidth: 180,
-              maxWidth: 360,
-              padding: '0.25rem 0.4rem',
-              borderRadius: 6,
+              minWidth: 160,
+              maxWidth: 320,
+              padding: '0.15rem 0.35rem',
+              borderRadius: 5,
             }}
           />
         )}
@@ -141,23 +141,23 @@ export function Topbar({
               display: 'inline-flex',
               alignItems: 'center',
               gap: 4,
-              fontSize: '0.7rem',
+              fontSize: '0.65rem',
               fontWeight: 600,
               color: 'var(--success)',
               background: 'var(--success-glow)',
               border: '1px solid rgba(21, 128, 61, 0.22)',
-              padding: '3px 8px',
+              padding: '2px 7px',
               borderRadius: 999,
               letterSpacing: 0.3,
             }}
           >
-            <CheckCheck size={11} />
+            <CheckCheck size={10} />
             Cálculo guardado
           </span>
         )}
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <StatusPill variant={STATUS_VARIANT[status]} label={STATUS_LABEL[status]} />
 
         {isResults ? (
@@ -167,17 +167,17 @@ export function Topbar({
               size="sm"
               onClick={onBackToEditor}
               disabled={isCalculating}
-              leftIcon={<ArrowLeft size={14} />}
+              leftIcon={<ArrowLeft size={12} />}
             >
               Volver al diseño
             </Button>
             <Button
               variant="primary"
-              size="md"
+              size="sm"
               onClick={onCalculate}
               loading={isCalculating}
               disabled={isCalculating}
-              leftIcon={<RefreshCw size={14} />}
+              leftIcon={<RefreshCw size={12} />}
             >
               {isCalculating ? 'Calculando…' : 'Recalcular'}
             </Button>
@@ -201,7 +201,7 @@ export function Topbar({
                       }
                     : undefined
                 }
-                leftIcon={<SlidersHorizontal size={14} />}
+                leftIcon={<SlidersHorizontal size={12} />}
               >
                 Avanzado
               </Button>
@@ -211,17 +211,17 @@ export function Topbar({
               size="sm"
               onClick={onReset}
               disabled={isCalculating}
-              leftIcon={<RotateCcw size={14} />}
+              leftIcon={<RotateCcw size={12} />}
             >
               Reiniciar
             </Button>
             <Button
               variant="primary"
-              size="md"
+              size="sm"
               onClick={onCalculate}
               loading={isCalculating}
               disabled={!canCalculate || isCalculating}
-              leftIcon={<Hammer size={14} />}
+              leftIcon={<Hammer size={12} />}
             >
               {isCalculating ? 'Calculando…' : 'Calcular'}
             </Button>
@@ -236,29 +236,29 @@ export function Topbar({
 
 function Brand() {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
       <div
         aria-hidden
         style={{
-          width: 36,
-          height: 36,
-          borderRadius: 8,
+          width: 26,
+          height: 26,
+          borderRadius: 6,
           background: 'var(--primary)',
           color: '#fff',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           fontWeight: 700,
-          fontSize: 14,
-          boxShadow: '0 2px 6px rgba(36, 64, 40, 0.2)',
+          fontSize: 11,
+          boxShadow: '0 1px 4px rgba(36, 64, 40, 0.2)',
         }}
       >
         L<span style={{ color: 'var(--secondary)' }}>T</span>
       </div>
-      <div style={{ lineHeight: 1.15 }}>
+      <div style={{ lineHeight: 1.1 }}>
         <div
           style={{
-            fontSize: '0.92rem',
+            fontSize: '0.8rem',
             fontWeight: 700,
             color: 'var(--primary)',
             letterSpacing: -0.2,
@@ -266,7 +266,7 @@ function Brand() {
         >
           LignumTech
         </div>
-        <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>
+        <div style={{ fontSize: '0.62rem', color: 'var(--text-secondary)' }}>
           Predimensionador de Fachadas
         </div>
       </div>
