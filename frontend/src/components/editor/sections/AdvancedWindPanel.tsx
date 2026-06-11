@@ -643,18 +643,11 @@ interface ProfileCardProps {
 }
 
 function ProfileCard({ rows, facadeZone, buildingHeight }: ProfileCardProps) {
-  // Inyectamos un punto sintético en h=0 con qe=0 para que las curvas
-  // arranquen siempre desde el origen (0,0) en la esquina inferior izquierda.
-  const rowsWithOrigin = useMemo(
-    () => [
-      {
-        h: 0,
-        qe: { A: 0, B: 0, C: 0, D: 0 },
-      },
-      ...rows,
-    ],
-    [rows],
-  );
+  // La curva arranca en el primer dato real (h=3, mínimo del CTE).
+  // El origen (0,0) del gráfico sigue visible en la esquina inferior
+  // izquierda, pero la curva NO se "estira" hasta allí para evitar
+  // que el segmento h=0→h=3 parezca una presión constante.
+  const curvePoints = rows;
 
   // Calculamos máximo del eje X considerando las 4 zonas
   const maxQe = useMemo(() => {
@@ -690,8 +683,10 @@ function ProfileCard({ rows, facadeZone, buildingHeight }: ProfileCardProps) {
     D: 'rgba(223, 156, 44, 0.18)',
   };
 
-  // Tick marks en altura
-  const heightTicks = [0, buildingHeight * 0.25, buildingHeight * 0.5, buildingHeight * 0.75, buildingHeight];
+  // Tick marks en altura — usamos las alturas reales de la tabla CTE
+  // (3, 6, 9, 12, 15, 18, 21, 24, 30, 36, 45 m) para que coincidan
+  // con los datos del gráfico.
+  const heightTicks = curvePoints.map((r) => r.h);
 
   return (
     <div style={cardStyle}>
@@ -768,17 +763,17 @@ function ProfileCard({ rows, facadeZone, buildingHeight }: ProfileCardProps) {
           {/* Curvas por zona */}
           {FACADE_ZONES.map((fz) => {
             const isActive = fz === facadeZone;
-            const points = rowsWithOrigin
+            const points = curvePoints
               .map((r) => `${padding.left + xScale(r.qe[fz])},${yScale(r.h)}`)
               .join(' ');
-            if (rowsWithOrigin.length < 2) return null;
-            // área debajo
+            if (curvePoints.length < 2) return null;
+            // área debajo — desde el eje X (h=0) hasta la curva
             const areaPath =
               `M ${padding.left},${yScale(0)} ` +
-              rowsWithOrigin
+              curvePoints
                 .map((r) => `L ${padding.left + xScale(r.qe[fz])},${yScale(r.h)}`)
                 .join(' ') +
-              ` L ${padding.left},${yScale(rowsWithOrigin[rowsWithOrigin.length - 1].h)} Z`;
+              ` L ${padding.left},${yScale(curvePoints[curvePoints.length - 1].h)} Z`;
             return (
               <g key={fz}>
                 {isActive && (
