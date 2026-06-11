@@ -12,6 +12,14 @@ WOOD_DATABASE = {
         "rho_mean": 380.0,
         "is_glulam": False
     },
+    "C22": {
+        "f_m_k": 22.0,
+        "f_v_k": 3.5,
+        "f_c_0_k": 20.0,
+        "E_0_mean": 10000.0,
+        "rho_mean": 410.0,
+        "is_glulam": False
+    },
     "C24": {
         "f_m_k": 24.0,
         "f_v_k": 4.0,

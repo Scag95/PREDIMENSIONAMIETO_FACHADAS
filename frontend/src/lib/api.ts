@@ -24,7 +24,7 @@ import type {
   PieceResult,
   WindParams,
 } from '../types';
-import { windAtHeight } from './wind';
+import { CP_BY_FACADE_ZONE, RETURN_PERIOD_CR, windAtHeight } from './wind';
 import { runMockSolver } from './mockSolver';
 import { ELEMENT_ORDER, ELEMENT_LABEL_SHORT } from './sections';
 
@@ -47,6 +47,16 @@ const FETCH_TIMEOUT_MS = 8_000;
 
 /** Si el backend no responde, ¿usamos el mock como fallback? */
 const FALLBACK_TO_MOCK = true;
+
+/**
+ * Conversión de unidades: el proyecto trabaja en kg/m² (lo que entiende
+ * el usuario), pero el backend espera kN/m² (CTE DB-SE-AE). Aplicamos
+ * la conversión canónica 1 kgf = 9.81 N en el adaptador de entrada.
+ */
+const KG_PER_M2_TO_KPA = 9.81 / 1000;
+function kgPerM2ToKpa(kgM2: number): number {
+  return Number((kgM2 * KG_PER_M2_TO_KPA).toFixed(4));
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Errores
@@ -176,6 +186,20 @@ function buildBackendInput(
   // enviar cualquier id conocido. Usamos 'durmiente' como referencia estable.
   const selectedPieceId = 'durmiente';
 
+  // El backend calcula `qe = qb · ce · cp_coefficient` y no conoce el factor
+  // c_r del período de retorno. Para que la matemática salga igual sin tocar
+  // Python, codificamos c_r dentro del cp efectivo:
+  //
+  //     qb · ce · (cp · c_r) ≡ qb · c_r · ce · cp
+  //
+  // Es transparente y reversible: si subimos `returnPeriod` en el futuro,
+  // sólo cambia el factor c_r aquí.
+  const cp = wind.facadeZone
+    ? CP_BY_FACADE_ZONE[wind.facadeZone]
+    : wind.cp;
+  const cr = wind.returnPeriod ? RETURN_PERIOD_CR[wind.returnPeriod] : 1.0;
+  const effectiveCp = Number((cp * cr).toFixed(4));
+
   return {
     width: panel.width,
     height: panel.height,
@@ -203,8 +227,8 @@ function buildBackendInput(
     building_height: wind.buildingHeight,
     panel_height: panel.height,
     terrain_category: wind.terrain,
-    cp_coefficient: wind.cp,
-    additional_dead_load: loads.additionalDeadLoad,
+    cp_coefficient: effectiveCp,
+    additional_dead_load: kgPerM2ToKpa(loads.additionalDeadLoad),
     horizontal_live_load: loads.horizontalLiveLoad,
     service_class: loads.serviceClass,
   };

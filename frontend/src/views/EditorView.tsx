@@ -35,6 +35,8 @@ import {
   DEFAULT_ADDITIONAL_DEAD_LOAD_KGM2,
   DEFAULT_BUILDING_HEIGHT_M,
   DEFAULT_CP,
+  DEFAULT_FACADE_ZONE,
+  DEFAULT_RETURN_PERIOD,
   DEFAULT_TERRAIN,
   DEFAULT_WIND_ZONE,
   FIXED_SERVICE_CLASS,
@@ -52,6 +54,8 @@ export function EditorView() {
     zone: DEFAULT_WIND_ZONE,
     terrain: DEFAULT_TERRAIN,
     cp: DEFAULT_CP,
+    facadeZone: DEFAULT_FACADE_ZONE,
+    returnPeriod: DEFAULT_RETURN_PERIOD,
     additionalDeadLoad: DEFAULT_ADDITIONAL_DEAD_LOAD_KGM2,
   });
   const [isCalculating, setIsCalculating] = useState(false);
@@ -69,6 +73,8 @@ export function EditorView() {
       zone: windLoads.zone,
       terrain: windLoads.terrain,
       cp: windLoads.cp,
+      facadeZone: windLoads.facadeZone,
+      returnPeriod: windLoads.returnPeriod,
       buildingHeight,
     };
     const loads: LoadParams = {
@@ -102,6 +108,8 @@ export function EditorView() {
         zone: windLoads.zone,
         terrain: windLoads.terrain,
         cp: windLoads.cp,
+        facadeZone: windLoads.facadeZone,
+        returnPeriod: windLoads.returnPeriod,
         buildingHeight,
       };
       const loads: LoadParams = {
@@ -154,6 +162,8 @@ export function EditorView() {
       zone: DEFAULT_WIND_ZONE,
       terrain: DEFAULT_TERRAIN,
       cp: DEFAULT_CP,
+      facadeZone: DEFAULT_FACADE_ZONE,
+      returnPeriod: DEFAULT_RETURN_PERIOD,
       additionalDeadLoad: DEFAULT_ADDITIONAL_DEAD_LOAD_KGM2,
     });
     setHasCalculated(false);

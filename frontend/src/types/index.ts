@@ -140,18 +140,41 @@ export interface FramingPiece {
 // Cargas y normativa CTE
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** Zona eólica del CTE — define la presión dinámica básica qb. */
 export type WindZone = 'A' | 'B' | 'C';
 export type TerrainCategory = 'I' | 'II' | 'III' | 'IV' | 'V';
+/**
+ * Zonas de presión en la fachada — definen el coeficiente de presión Cp.
+ * Distintas de WindZone (que es la zona geográfica del CTE).
+ *
+ *   A : borde a barlovento (succión máxima) → |cp| = 1.20
+ *   B : zona intermedia               → |cp| = 0.80
+ *   C : zona central                  → |cp| = 0.50
+ *   D : cara a barlovento (presión)   →  cp  = 0.70
+ *
+ * Para predimensionar trabajamos con magnitudes (lo que importa al panel
+ * es la magnitud de la carga, no el signo).
+ */
+export type WindFacadeZone = 'A' | 'B' | 'C' | 'D';
+/**
+ * Período de retorno del viento. CTE DB-SE-AE define qb para T=50;
+ * para otros valores se aplica el coeficiente c_r ≈ 1.04 para T=100.
+ */
+export type ReturnPeriod = 50 | 100;
 /** Clase de servicio del CTE — fija a 2 en esta app. */
 export type ServiceClass = 1 | 2 | 3;
 
 export interface WindParams {
-  /** Zona eólica del CTE (A, B o C). */
+  /** Zona eólica del CTE (A, B o C) — determina qb. */
   zone: WindZone;
-  /** Grado de aspereza del entorno (I‥V). */
+  /** Grado de aspereza del entorno (I‥V) — determina ce. */
   terrain: TerrainCategory;
-  /** Coeficiente de presión exterior (típico 0.8 en zona A). */
+  /** Coeficiente de presión exterior — magnitud usada en cálculo. */
   cp: number;
+  /** Zona de presión en fachada seleccionada (A/B/C/D). */
+  facadeZone: WindFacadeZone;
+  /** Período de retorno (50 ó 100 años). */
+  returnPeriod: ReturnPeriod;
   /** Altura máxima del edificio en metros. */
   buildingHeight: number;
 }

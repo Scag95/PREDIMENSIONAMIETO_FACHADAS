@@ -176,6 +176,8 @@ function windEqual(a: WindParams, b: WindParams): boolean {
     a.zone === b.zone &&
     a.terrain === b.terrain &&
     a.cp === b.cp &&
+    a.facadeZone === b.facadeZone &&
+    a.returnPeriod === b.returnPeriod &&
     a.buildingHeight === b.buildingHeight
   );
 }
