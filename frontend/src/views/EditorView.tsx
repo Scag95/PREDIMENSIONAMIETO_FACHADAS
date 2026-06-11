@@ -51,6 +51,7 @@ import {
   DEFAULT_RETURN_PERIOD,
   DEFAULT_TERRAIN,
   DEFAULT_WIND_ZONE,
+  CP_BY_FACADE_ZONE,
   FIXED_SERVICE_CLASS,
 } from '../lib/wind';
 import { solveFacade, SOLVER_BASE_URL } from '../lib/api';
@@ -297,6 +298,14 @@ export function EditorView() {
           returnPeriod: windLoads.returnPeriod,
           buildingHeight,
         }}
+        onWindZoneChange={(zone) => patchWindLoads({ zone })}
+        onWindTerrainChange={(terrain) => patchWindLoads({ terrain })}
+        onWindFacadeZoneChange={(facadeZone) =>
+          patchWindLoads({ facadeZone, cp: CP_BY_FACADE_ZONE[facadeZone] })
+        }
+        onWindReturnPeriodChange={(returnPeriod) =>
+          patchWindLoads({ returnPeriod })
+        }
       />
 
       {panel.firstError && (

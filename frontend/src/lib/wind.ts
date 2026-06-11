@@ -47,6 +47,17 @@ export const QB_BY_ZONE: Record<WindZone, number> = {
 };
 
 /**
+ * Velocidad básica del viento v_b,0 [m/s] por zona eólica (CTE DB-SE-AE
+ * tabla D.1). Sirve sólo como dato informativo para el usuario; el
+ * cálculo trabaja con qb directamente.
+ */
+export const VBO_BY_ZONE: Record<WindZone, number> = {
+  A: 26,
+  B: 27,
+  C: 29,
+};
+
+/**
  * Coeficiente de presión exterior Cp por zona de presión en fachada.
  * Magnitudes (sin signo) — el cálculo del panel sólo necesita la
  * magnitud porque el panel resiste tanto succión como presión.
@@ -68,13 +79,17 @@ export const CP_SIGN_BY_FACADE_ZONE: Record<WindFacadeZone, -1 | 1> = {
 
 /**
  * Coeficiente c_r por período de retorno (CTE DB-SE-AE Nota 3.3.2,
- * con K=0.2, n=0.5).
+ * con K=0.2, n=0.5):
  *   T=50  → 1.00 (referencia normativa)
  *   T=100 → 1.04 (~1.0386, redondeado a 0.01)
+ *   T=200 → 1.08
+ *   T=500 → 1.16
  */
 export const RETURN_PERIOD_CR: Record<ReturnPeriod, number> = {
   50: 1.0,
   100: 1.04,
+  200: 1.08,
+  500: 1.16,
 };
 
 /** Parámetros del coeficiente de exposición por grado de aspereza del entorno. */
@@ -269,5 +284,34 @@ export function buildWindAltitudeTable(
         : 0;
     });
     return { h, ce: base.ce, qe };
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Mini tabla ce(z) por aspereza (CTE DB-SE-AE tabla 3.4)
+// ─────────────────────────────────────────────────────────────────────────────
+
+export interface CeMiniRow {
+  /** Altura en metros. */
+  h: number;
+  /** ce(h) para cada aspereza I‥V. */
+  ce: Record<TerrainCategory, number>;
+}
+
+const DEFAULT_CE_TABLE_HEIGHTS = [3, 6, 9, 15, 24, 45];
+
+/**
+ * Devuelve una mini tabla de ce(z) para las 5 asperezas a unas alturas
+ * seleccionadas. Se usa en el panel avanzado como referencia rápida.
+ */
+export function buildCeMiniTable(heights: number[] = DEFAULT_CE_TABLE_HEIGHTS): CeMiniRow[] {
+  return heights.map((h) => {
+    const ce = {} as Record<TerrainCategory, number>;
+    (Object.keys(ASPEREZA) as TerrainCategory[]).forEach((t) => {
+      const { k, z0, zmin } = ASPEREZA[t];
+      const F = k * Math.log(Math.max(h, zmin) / z0);
+      ce[t] = F * (F + 7 * k);
+    });
+    return { h, ce };
   });
 }

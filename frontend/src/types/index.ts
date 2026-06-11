@@ -158,9 +158,13 @@ export type TerrainCategory = 'I' | 'II' | 'III' | 'IV' | 'V';
 export type WindFacadeZone = 'A' | 'B' | 'C' | 'D';
 /**
  * Período de retorno del viento. CTE DB-SE-AE define qb para T=50;
- * para otros valores se aplica el coeficiente c_r ≈ 1.04 para T=100.
+ * para otros valores se aplica el coeficiente c_r:
+ *   T=50  → 1.00 (referencia)
+ *   T=100 → 1.04
+ *   T=200 → 1.08
+ *   T=500 → 1.16
  */
-export type ReturnPeriod = 50 | 100;
+export type ReturnPeriod = 50 | 100 | 200 | 500;
 /** Clase de servicio del CTE — fija a 2 en esta app. */
 export type ServiceClass = 1 | 2 | 3;
 

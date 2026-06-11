@@ -27,6 +27,7 @@ import {
   MATERIAL_KIND,
   MATERIAL_KIND_LABEL,
   PROPERTY_ROWS,
+  type PropertyRow,
   VISIBLE_MATERIALS,
   WOOD_PROPERTIES,
   getPropertyValue,
@@ -57,6 +58,11 @@ export interface AdvancedDrawerProps {
     returnPeriod: ReturnPeriod;
     buildingHeight: number;
   };
+  /** Callbacks opcionales para hacer interactivos los selectores del panel de viento. */
+  onWindZoneChange?: (zone: WindZone) => void;
+  onWindTerrainChange?: (terrain: TerrainCategory) => void;
+  onWindFacadeZoneChange?: (facadeZone: WindFacadeZone) => void;
+  onWindReturnPeriodChange?: (period: ReturnPeriod) => void;
 }
 
 const TABS: ReadonlyArray<{ id: AdvancedTab; label: string; icon: React.ReactNode }> = [
@@ -83,6 +89,10 @@ export function AdvancedDrawer({
   onClose,
   currentMaterial,
   wind,
+  onWindZoneChange,
+  onWindTerrainChange,
+  onWindFacadeZoneChange,
+  onWindReturnPeriodChange,
 }: AdvancedDrawerProps) {
   // Para la animación de altura, medimos el contenido en píxeles
   // (CSS no permite animar height: auto de forma fluida).
@@ -226,7 +236,7 @@ export function AdvancedDrawer({
             role="tabpanel"
             style={{
               padding: '0.75rem 1.25rem 1rem',
-              maxHeight: 'min(60vh, 520px)',
+              maxHeight: 'min(75vh, 720px)',
               overflowY: 'auto',
             }}
           >
@@ -239,6 +249,10 @@ export function AdvancedDrawer({
                 facadeZone={wind.facadeZone}
                 returnPeriod={wind.returnPeriod}
                 buildingHeight={wind.buildingHeight}
+                onZoneChange={onWindZoneChange}
+                onTerrainChange={onWindTerrainChange}
+                onFacadeZoneChange={onWindFacadeZoneChange}
+                onReturnPeriodChange={onWindReturnPeriodChange}
               />
             )}
           </div>
@@ -263,7 +277,7 @@ function MaterialTab({ currentMaterial }: MaterialTabProps) {
 
   // Agrupar filas por categoría
   const groups = useMemo(() => {
-    const g: Record<'resistance' | 'stiffness' | 'density', typeof PROPERTY_ROWS> = {
+    const g: Record<'resistance' | 'stiffness' | 'density', PropertyRow[]> = {
       resistance: [],
       stiffness: [],
       density: [],
@@ -459,12 +473,12 @@ function MaterialTab({ currentMaterial }: MaterialTabProps) {
 
 interface PropertyGroupProps {
   group: 'resistance' | 'stiffness' | 'density';
-  rows: typeof PROPERTY_ROWS;
+  rows: PropertyRow[];
   selected: WoodMaterial;
   props: typeof WOOD_PROPERTIES[WoodMaterial];
 }
 
-function PropertyGroup({ group, rows, selected, props }: PropertyGroupProps) {
+function PropertyGroup({ group, rows, selected }: PropertyGroupProps) {
   return (
     <div>
       <div

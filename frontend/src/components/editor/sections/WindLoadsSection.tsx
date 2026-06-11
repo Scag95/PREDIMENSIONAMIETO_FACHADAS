@@ -62,6 +62,8 @@ const WIND_ZONE_OPTIONS: { value: WindZone; label: string }[] = [
 const RETURN_PERIOD_OPTIONS: { value: string; label: string }[] = [
   { value: '50', label: `T = 50 años  ·  c_r = ${RETURN_PERIOD_CR[50].toFixed(2)}` },
   { value: '100', label: `T = 100 años  ·  c_r = ${RETURN_PERIOD_CR[100].toFixed(2)}` },
+  { value: '200', label: `T = 200 años  ·  c_r = ${RETURN_PERIOD_CR[200].toFixed(2)}` },
+  { value: '500', label: `T = 500 años  ·  c_r = ${RETURN_PERIOD_CR[500].toFixed(2)}` },
 ];
 
 const FACADE_ZONE_OPTIONS: WindFacadeZone[] = ['A', 'B', 'C', 'D'];
