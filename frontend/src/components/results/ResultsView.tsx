@@ -274,13 +274,7 @@ export function ResultsView() {
             isStale={isStale}
           />
 
-          <ResultsToolbar
-            panel={panelSnapshot}
-            wind={wind}
-            onBackToEditor={handleBackToEditor}
-            onRecalculate={handleRecalculate}
-            isCalculating={isCalculating}
-          />
+          <ResultsToolbar panel={panelSnapshot} wind={wind} />
 
           {/* Grid de elementos */}
           <section aria-label="Elementos verificados">
