@@ -1,23 +1,34 @@
 /**
  * Cálculos de viento según CTE DB-SE-AE (acción del viento).
  *
- * Fórmula completa:
+ * Fuentes normativas:
+ *  - §3.3.2 y Anexo D, Tabla D.1: presión dinámica básica qb por zona eólica.
+ *  - §3.3.3 y Anexo D, Tabla D.2: coeficientes k, L, Z por grado de aspereza.
+ *  - §3.3.2, Nota: coeficiente de período de retorno c_r (K=0.2, n=0.5).
+ *  - §3.3.4 y Anexo D, Tabla D.3: coeficiente de presión exterior cp por zona
+ *    de fachada (A/B/C/D).
+ *
+ * Fórmula general de la presión de cálculo:
  *
  *     qe = qb · c_r · ce · cp     [kN/m²]
  *
  *     qb  : presión dinámica básica del viento por zona eólica (A/B/C).
  *     c_r : coeficiente de período de retorno (1.0 para T=50 años,
- *           ~1.04 para T=100 años — recomendado por LignumTech).
+ *           ~1.04 para T=100 años).
  *     ce  : coeficiente de exposición — función de la altura z y la aspereza.
  *     cp  : coeficiente de presión exterior — depende de la zona de
  *           presión en la fachada (A/B/C/D).
  *
- * Coef. de exposición:
+ * Coef. de exposición (CTE DB-SE-AE §3.3.3, fórmulas D.2 y D.3):
  *
- *     F   = k · ln( max(z, zmin) / z0 )
- *     ce  = F · (F + 7·k)
+ *     F  = k · ln( max(z, Z) / L )     (D.3)
+ *     ce = F · (F + 7·k)               (D.2)
  *
- * Coef. de período de retorno (CTE DB-SE-AE 3.3.2 Nota):
+ *     k, L, Z se leen de `CTE_ENVIRONMENT` (Tabla D.2). Para z < Z se
+ *     utiliza Z como argumento del logaritmo, lo que produce una ce
+ *     constante igual a ce(Z) en el tramo z ∈ [0, Z).
+ *
+ * Coef. de período de retorno (CTE DB-SE-AE §3.3.2, Nota):
  *
  *     c_prob = ( (1 − K·ln(−ln(1−p))) / (1 − K·ln(−ln(0.98))) )^n
  *
@@ -93,21 +104,27 @@ export const RETURN_PERIOD_CR: Record<ReturnPeriod, number> = {
 };
 
 /** Parámetros del coeficiente de exposición por grado de aspereza del entorno. */
-export interface AspereParams {
-  /** k — coeficiente del terreno. */
+export interface CteEnvironmentParams {
+  /** k — coeficiente del terreno (adimensional). */
   k: number;
-  /** z₀ — longitud de rugosidad (m). */
-  z0: number;
-  /** zmin — altura mínima a considerar (m). */
-  zmin: number;
+  /** L — longitud de rugosidad (m). */
+  L: number;
+  /** Z — altura mínima a considerar (m). Para z < Z se usa Z en el logaritmo. */
+  Z: number;
 }
 
-export const ASPEREZA: Record<TerrainCategory, AspereParams> = {
-  I: { k: 0.156, z0: 0.003, zmin: 1.0 },
-  II: { k: 0.17, z0: 0.01, zmin: 2.0 },
-  III: { k: 0.19, z0: 0.05, zmin: 5.0 },
-  IV: { k: 0.22, z0: 0.2, zmin: 8.0 },
-  V: { k: 0.24, z0: 1.0, zmin: 16.0 },
+/**
+ * Coeficientes para tipo de entorno según CTE DB-SE-AE §3.3.3,
+ * Tabla D.2 (Anexo D). Las fórmulas D.2/D.3 leen los parámetros
+ * directamente de esta constante; cualquier cambio de criterio debe
+ * venir de una revisión normativa, no de un ajuste ad hoc.
+ */
+export const CTE_ENVIRONMENT: Record<TerrainCategory, CteEnvironmentParams> = {
+  I:   { k: 0.156, L: 0.003, Z: 1.0  },
+  II:  { k: 0.17,  L: 0.01,  Z: 1.0  },
+  III: { k: 0.19,  L: 0.05,  Z: 2.0  },
+  IV:  { k: 0.22,  L: 0.3,   Z: 5.0  },
+  V:   { k: 0.24,  L: 1.0,   Z: 10.0 },
 };
 
 /** Descripción legible de cada grado de aspereza para la UI. */
@@ -157,11 +174,11 @@ export interface WindCalc {
   qb: number;
   cr: number;
   k: number;
-  z0: number;
-  zmin: number;
-  /** F = k · ln(max(z, zmin) / z₀). */
+  L: number;
+  Z: number;
+  /** F = k · ln(max(z, Z) / L) — fórmula D.3 del CTE DB-SE-AE. */
   F: number;
-  /** Coeficiente de exposición ce(z). */
+  /** Coeficiente de exposición ce(z) = F · (F + 7·k) — fórmula D.2. */
   ce: number;
   cp: number;
   /** Presión del viento qe = qb · c_r · ce · cp [kN/m²]. */
@@ -192,8 +209,8 @@ export interface WindInput {
  */
 export function windAtHeight(input: WindInput, z: number): WindCalc {
   const qb = QB_BY_ZONE[input.zone] ?? QB_BY_ZONE.A;
-  const asp = ASPEREZA[input.terrain] ?? ASPEREZA.IV;
-  const { k, z0, zmin } = asp;
+  const env = CTE_ENVIRONMENT[input.terrain] ?? CTE_ENVIRONMENT.IV;
+  const { k, L, Z } = env;
 
   const cp =
     input.facadeZone != null
@@ -205,11 +222,13 @@ export function windAtHeight(input: WindInput, z: number): WindCalc {
       : 1.0;
 
   const zClamped = Math.max(0, Math.min(input.buildingHeight, z));
-  const F = k * Math.log(Math.max(zClamped, zmin) / z0);
+  // D.3: F = k · ln( max(z, Z) / L )
+  const F = k * Math.log(Math.max(zClamped, Z) / L);
+  // D.2: ce = F · (F + 7·k)
   const ce = F * (F + 7 * k);
   const qe = qb * cr * ce * cp;
 
-  return { qb, cr, k, z0, zmin, F, ce, cp, qe };
+  return { qb, cr, k, L, Z, F, ce, cp, qe };
 }
 
 /** Atajo: presión qe en kN/m² a una altura dada. */
@@ -279,9 +298,7 @@ export function buildWindAltitudeTable(
     );
     const qe = {} as Record<WindFacadeZone, number>;
     (Object.keys(CP_BY_FACADE_ZONE) as WindFacadeZone[]).forEach((fz) => {
-      qe[fz] = input.zone
-        ? base.qb * base.cr * base.ce * CP_BY_FACADE_ZONE[fz]
-        : 0;
+      qe[fz] = base.qb * base.cr * base.ce * CP_BY_FACADE_ZONE[fz];
     });
     return { h, ce: base.ce, qe };
   });
@@ -307,9 +324,9 @@ const DEFAULT_CE_TABLE_HEIGHTS = [3, 6, 9, 15, 24, 45];
 export function buildCeMiniTable(heights: number[] = DEFAULT_CE_TABLE_HEIGHTS): CeMiniRow[] {
   return heights.map((h) => {
     const ce = {} as Record<TerrainCategory, number>;
-    (Object.keys(ASPEREZA) as TerrainCategory[]).forEach((t) => {
-      const { k, z0, zmin } = ASPEREZA[t];
-      const F = k * Math.log(Math.max(h, zmin) / z0);
+    (Object.keys(CTE_ENVIRONMENT) as TerrainCategory[]).forEach((t) => {
+      const { k, L, Z } = CTE_ENVIRONMENT[t];
+      const F = k * Math.log(Math.max(h, Z) / L);
       ce[t] = F * (F + 7 * k);
     });
     return { h, ce };
