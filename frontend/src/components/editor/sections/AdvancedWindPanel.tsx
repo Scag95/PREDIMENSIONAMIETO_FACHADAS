@@ -81,18 +81,33 @@ export function AdvancedWindPanel({
     [zone, terrain, facadeZone, returnPeriod, buildingHeight],
   );
 
-  const altRows = useMemo(
-    () =>
-      buildWindAltitudeTable({
-        zone,
-        terrain,
-        returnPeriod,
-        buildingHeight,
-        heights: [3, 6, 9, 12, 15, 18, 21, 24, 30, 36, 45]
-          .filter((h) => h <= buildingHeight),
-      }),
-    [zone, terrain, returnPeriod, buildingHeight],
-  );
+  const altRows = useMemo(() => {
+    const rows = buildWindAltitudeTable({
+      zone,
+      terrain,
+      returnPeriod,
+      buildingHeight,
+      heights: [3, 6, 9, 12, 15, 18, 21, 24, 30, 36, 45]
+        .filter((h) => h <= buildingHeight),
+    });
+    if (rows.length === 0) return rows;
+    // CTE DB-SE-AE §3.3.3 D.3: para z ≤ Z, ce = ce(Z) es constante.
+    // Prependemos un nodo sintético en h=0 con qe = qe(Z) para que el
+    // perfil de presión arranque desde el suelo con el valor correcto,
+    // en lugar de saltar desde el origen del gráfico hasta el primer
+    // nodo de la tabla (que puede estar por encima de Z).
+    const ground = windAtHeight(
+      { zone, terrain, returnPeriod, cp: 1.0, buildingHeight },
+      0,
+    );
+    const groundQe: Record<WindFacadeZone, number> = {
+      A: ground.qb * ground.cr * ground.ce * CP_BY_FACADE_ZONE.A,
+      B: ground.qb * ground.cr * ground.ce * CP_BY_FACADE_ZONE.B,
+      C: ground.qb * ground.cr * ground.ce * CP_BY_FACADE_ZONE.C,
+      D: ground.qb * ground.cr * ground.ce * CP_BY_FACADE_ZONE.D,
+    };
+    return [{ h: 0, ce: ground.ce, qe: groundQe }, ...rows];
+  }, [zone, terrain, returnPeriod, buildingHeight]);
 
   const ceTable = useMemo(
     () => buildCeMiniTable([3, 6, 9, 15, 24, 45]),
@@ -643,11 +658,15 @@ interface ProfileCardProps {
 }
 
 function ProfileCard({ rows, facadeZone, buildingHeight }: ProfileCardProps) {
-  // La curva arranca en el primer dato real (h=3, mínimo del CTE).
-  // El origen (0,0) del gráfico sigue visible en la esquina inferior
-  // izquierda, pero la curva NO se "estira" hasta allí para evitar
-  // que el segmento h=0→h=3 parezca una presión constante.
+  // La curva arranca en h=0 con qe=qe(Z) (constante por debajo de Z)
+  // y crece logarítmicamente por encima. El origen (0,0) del gráfico
+  // coincide con el primer nodo, por lo que no hay "salto" visual.
   const curvePoints = rows;
+
+  // Altura sobre la que el usuario está haciendo hover; null si no hay
+  // hover. Se usa para dibujar la guía horizontal y el tooltip con la
+  // qe de la zona activa a esa altura.
+  const [hoveredH, setHoveredH] = useState<number | null>(null);
 
   // Calculamos máximo del eje X considerando las 4 zonas
   const maxQe = useMemo(() => {
@@ -788,18 +807,94 @@ function ProfileCard({ rows, facadeZone, buildingHeight }: ProfileCardProps) {
                 />
                 {/* Puntos por nodo (omitimos el sintético h=0) */}
                 {rows.map((r) => (
-                  <circle
-                    key={`${fz}-${r.h}`}
-                    cx={padding.left + xScale(r.qe[fz])}
-                    cy={yScale(r.h)}
-                    r={isActive ? 2.5 : 1.4}
-                    fill={colors[fz]}
-                    opacity={isActive ? 1 : 0.55}
-                  />
+                  <g key={`${fz}-${r.h}`}>
+                    {isActive && (
+                      // Hit-area transparente más grande para que el hover
+                      // sea cómodo sin pintar encima del punto visible.
+                      <circle
+                        cx={padding.left + xScale(r.qe[fz])}
+                        cy={yScale(r.h)}
+                        r={7}
+                        fill="transparent"
+                        onMouseEnter={() => setHoveredH(r.h)}
+                        onMouseLeave={() => setHoveredH(null)}
+                        style={{ cursor: 'crosshair' }}
+                      />
+                    )}
+                    <circle
+                      cx={padding.left + xScale(r.qe[fz])}
+                      cy={yScale(r.h)}
+                      r={isActive ? 2.5 : 1.4}
+                      fill={colors[fz]}
+                      opacity={isActive ? 1 : 0.55}
+                      pointerEvents="none"
+                    />
+                  </g>
                 ))}
               </g>
             );
           })}
+
+          {/* Tooltip + guía horizontal para el punto hovereado de la zona activa */}
+          {hoveredH !== null && (() => {
+            const r = rows.find((row) => row.h === hoveredH);
+            if (!r) return null;
+            const cx = padding.left + xScale(r.qe[facadeZone]);
+            const cy = yScale(r.h);
+            const tooltipW = 78;
+            const tooltipH = 30;
+            // Volcar a la izquierda si nos saldríamos por la derecha.
+            const tooltipX =
+              cx + 6 + tooltipW > width - padding.right
+                ? cx - tooltipW - 6
+                : cx + 6;
+            const tooltipY = Math.max(
+              padding.top,
+              Math.min(cy - tooltipH / 2, height - padding.bottom - tooltipH),
+            );
+            return (
+              <g pointerEvents="none">
+                <line
+                  x1={padding.left}
+                  y1={cy}
+                  x2={cx}
+                  y2={cy}
+                  stroke="var(--border-card)"
+                  strokeWidth={0.5}
+                  strokeDasharray="2 2"
+                />
+                <rect
+                  x={tooltipX}
+                  y={tooltipY}
+                  width={tooltipW}
+                  height={tooltipH}
+                  rx={3}
+                  fill="var(--bg-card)"
+                  stroke="var(--border-card)"
+                  strokeWidth={0.6}
+                />
+                <text
+                  x={tooltipX + 6}
+                  y={tooltipY + 11}
+                  fontSize={9}
+                  fill="var(--text-muted)"
+                  fontFamily="JetBrains Mono, ui-monospace, monospace"
+                >
+                  h = {r.h.toFixed(1)} m
+                </text>
+                <text
+                  x={tooltipX + 6}
+                  y={tooltipY + 23}
+                  fontSize={10}
+                  fill={colors[facadeZone]}
+                  fontFamily="JetBrains Mono, ui-monospace, monospace"
+                  fontWeight={700}
+                >
+                  qe = {r.qe[facadeZone].toFixed(3)} kN/m²
+                </text>
+              </g>
+            );
+          })()}
 
           {/* Ticks X (qe) */}
           {[0, maxQe * 0.5, maxQe].map((q, i) => (
